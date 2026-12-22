@@ -5,6 +5,7 @@ export const DEFAULT_SITE_CONFIG = {
     radius: 'rounded',
     containerWidth: '6xl',
     heroPattern: 'dots',
+    enable3DBackground: true,
     defaultMode: 'light',
     sectionOrder: ['hero', 'about', 'experience', 'portfolio', 'education', 'skills', 'contact'],
     visibleSections: {

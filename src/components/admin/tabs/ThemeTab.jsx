@@ -7,7 +7,7 @@ import {
   RADIUS_OPTIONS,
   SECTION_LABELS,
 } from '../../../data/themePresets';
-import { SectionCard } from '../AdminFields';
+import { SectionCard, ToggleField } from '../AdminFields';
 
 export default function ThemeTab({ config, setConfig, onApplyThemeMode }) {
   const { theme } = config;
@@ -221,6 +221,14 @@ export default function ThemeTab({ config, setConfig, onApplyThemeMode }) {
                 </button>
               );
             })}
+          </div>
+          <div className="mt-4">
+            <ToggleField
+              label="Latar 3D Interaktif (Halus & Natural)"
+              description="Menampilkan jaringan perspektif 3D ringan, partikel melayang, serta efek depth tilt pada kartu profil."
+              checked={theme.enable3DBackground !== false}
+              onChange={(val) => updateTheme({ enable3DBackground: val })}
+            />
           </div>
         </SectionCard>
       </div>

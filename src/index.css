@@ -69,7 +69,60 @@
   transform: translateY(0);
 }
 
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 20px, 0) scale(1.04);
+  }
+}
+
+@keyframes floatSlower {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.05);
+  }
+}
+
+@keyframes orbitSlow {
+  0%, 100% {
+    transform: perspective(900px) rotateX(22deg) rotateY(-18deg) rotateZ(12deg) translateY(0);
+  }
+  50% {
+    transform: perspective(900px) rotateX(16deg) rotateY(-8deg) rotateZ(20deg) translateY(-14px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 14s ease-in-out infinite;
+}
+
+.animate-float-slower {
+  animation: floatSlower 18s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitSlow 16s ease-in-out infinite;
+}
+
+.card-3d-tilt {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-orbit-slow {
+    animation: none;
+  }
+  .card-3d-tilt {
+    transform: none;
+  }
   .reveal {
     opacity: 1;
     transform: none;

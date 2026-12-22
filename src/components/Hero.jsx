@@ -13,6 +13,7 @@ import { buildMailtoUrl, buildWhatsappUrl } from '../data/portfolioData';
 import { getContainerClass } from '../data/themePresets';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import CertificationModal from './CertificationModal';
+import Ambient3DBackground from './Ambient3DBackground';
 
 export default function Hero() {
   const { config } = useSiteConfig();
@@ -36,11 +37,26 @@ export default function Hero() {
       : 'bg-dot-grid';
 
   const heroBgOpacity = Math.min(100, Math.max(0, Number(media?.heroBgOpacity ?? 18))) / 100;
+  const enable3D = siteTheme?.enable3DBackground !== false;
+
+  const handleCardMove = (event) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty('--tilt-y', `${(x * 8).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-x', `${(-y * 8).toFixed(2)}deg`);
+  };
+
+  const handleCardLeave = (event) => {
+    event.currentTarget.style.setProperty('--tilt-y', '0deg');
+    event.currentTarget.style.setProperty('--tilt-x', '0deg');
+  };
 
   return (
     <section
       id="beranda"
-      className="relative overflow-hidden border-b border-slate-200/70 bg-slate-50 pb-16 pt-12 dark:border-slate-800/80 dark:bg-slate-950 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20"
+      className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-br from-slate-50 via-white to-brand-50/40 pb-16 pt-12 dark:border-slate-800/80 dark:from-slate-950 dark:via-slate-950 dark:to-brand-950/30 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20"
     >
       {media?.heroBackground && (
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -55,14 +71,17 @@ export default function Hero() {
       )}
       {patternClass && (
         <div
-          className={`${patternClass} pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]`}
+          className={`${patternClass} pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]`}
           aria-hidden="true"
         />
       )}
-      <div
-        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-400/15 blur-3xl dark:bg-brand-500/10"
-        aria-hidden="true"
-      />
+      {enable3D && <Ambient3DBackground mode="hero" />}
+      {!enable3D && (
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-400/15 blur-3xl dark:bg-brand-500/10"
+          aria-hidden="true"
+        />
+      )}
 
       <div
         className={`relative mx-auto grid items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 ${containerClass}`}
@@ -148,12 +167,16 @@ export default function Hero() {
         </div>
 
         <div className="mx-auto w-full max-w-sm lg:col-span-5 lg:ml-auto lg:mr-0">
-          <div className="relative">
+          <div
+            className="card-3d-tilt relative"
+            onMouseMove={enable3D ? handleCardMove : undefined}
+            onMouseLeave={enable3D ? handleCardLeave : undefined}
+          >
             <div
-              className="rounded-card absolute -inset-2 bg-gradient-to-br from-brand-500/20 via-slate-300/20 to-transparent blur-lg dark:from-brand-500/15 dark:via-slate-700/20"
+              className="rounded-card absolute -inset-3 bg-gradient-to-br from-brand-500/25 via-sky-400/15 to-transparent blur-2xl dark:from-brand-500/20 dark:via-sky-500/10"
               aria-hidden="true"
             />
-            <div className="rounded-card relative overflow-hidden border border-slate-200/90 bg-white p-3 shadow-elevated dark:border-slate-800 dark:bg-slate-900">
+            <div className="rounded-card relative overflow-hidden border border-white/80 bg-white/90 p-3 shadow-elevated backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/90">
               <div className="rounded-panel relative aspect-[4/5] w-full overflow-hidden bg-slate-900">
                 {profile.profileImage && !imgError ? (
                   <img

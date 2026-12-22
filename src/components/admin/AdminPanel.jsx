@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   Award,
   Briefcase,
   Cpu,
   ExternalLink,
+  FileDown,
   FolderKanban,
   GraduationCap,
   Image as ImageIcon,
@@ -26,6 +27,8 @@ import EducationTab from './tabs/EducationTab';
 import SkillsTab from './tabs/SkillsTab';
 import ContactAndDataTab from './tabs/ContactAndDataTab';
 
+const ExportCvTab = lazy(() => import('./tabs/ExportCvTab'));
+
 const ADMIN_TABS = [
   { id: 'theme', label: 'Tema & Tampilan', icon: Palette },
   { id: 'media', label: 'Gambar & Media', icon: ImageIcon },
@@ -35,6 +38,7 @@ const ADMIN_TABS = [
   { id: 'portfolio', label: 'Portofolio', icon: FolderKanban },
   { id: 'education', label: 'Pendidikan', icon: GraduationCap },
   { id: 'skills', label: 'Keterampilan', icon: Cpu },
+  { id: 'export-cv', label: 'Export CV', icon: FileDown },
   { id: 'data', label: 'Kontak & Publish', icon: Settings2 },
 ];
 
@@ -209,6 +213,17 @@ export default function AdminPanel({ onApplyThemeMode }) {
           {activeTab === 'portfolio' && <PortfolioTab config={config} setConfig={setConfig} />}
           {activeTab === 'education' && <EducationTab config={config} setConfig={setConfig} />}
           {activeTab === 'skills' && <SkillsTab config={config} setConfig={setConfig} />}
+          {activeTab === 'export-cv' && (
+            <Suspense
+              fallback={
+                <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                  Memuat generator CV...
+                </div>
+              }
+            >
+              <ExportCvTab config={config} />
+            </Suspense>
+          )}
           {activeTab === 'data' && <ContactAndDataTab config={config} setConfig={setConfig} />}
         </main>
       </div>
