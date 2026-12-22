@@ -8,7 +8,7 @@ function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-function mergeWithDefaults(defaults, overrides) {
+function deepMerge(defaults, overrides) {
   if (!overrides || typeof overrides !== 'object') return deepClone(defaults);
   const result = deepClone(defaults);
 
@@ -22,19 +22,29 @@ function mergeWithDefaults(defaults, overrides) {
       typeof result[key] === 'object' &&
       !Array.isArray(result[key])
     ) {
-      result[key] = mergeWithDefaults(result[key], val);
+      result[key] = deepMerge(result[key], val);
     } else if (val !== undefined) {
       result[key] = val;
     }
   });
 
+  return result;
+}
+
+function mergeWithDefaults(defaults, overrides) {
+  const result = deepMerge(defaults, overrides);
+
   // Ensure sectionOrder always contains all known section IDs
-  const knownSections = defaults.theme.sectionOrder;
-  const currentOrder = Array.isArray(result.theme?.sectionOrder)
-    ? result.theme.sectionOrder.filter((id) => knownSections.includes(id))
+  const knownSections = Array.isArray(defaults?.theme?.sectionOrder)
+    ? defaults.theme.sectionOrder
     : [];
-  const missing = knownSections.filter((id) => !currentOrder.includes(id));
-  result.theme.sectionOrder = [...currentOrder, ...missing];
+  if (knownSections.length > 0 && result.theme) {
+    const currentOrder = Array.isArray(result.theme.sectionOrder)
+      ? result.theme.sectionOrder.filter((id) => knownSections.includes(id))
+      : [];
+    const missing = knownSections.filter((id) => !currentOrder.includes(id));
+    result.theme.sectionOrder = [...currentOrder, ...missing];
+  }
 
   return result;
 }
