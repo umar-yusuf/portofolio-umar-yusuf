@@ -23,7 +23,10 @@ export function compressImageFile(
       const img = new Image();
       img.onerror = () => reject(new Error('Format gambar tidak dapat dimuat.'));
       img.onload = () => {
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const maxDimension = Math.max(maxWidth, 1200);
+        const scaleW = img.width > maxWidth ? maxWidth / img.width : 1;
+        const scaleH = img.height > maxDimension ? maxDimension / img.height : 1;
+        const scale = Math.min(scaleW, scaleH);
         const width = Math.max(1, Math.round(img.width * scale));
         const height = Math.max(1, Math.round(img.height * scale));
 
@@ -31,6 +34,10 @@ export function compressImageFile(
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Browser tidak mendukung pemrosesan gambar (canvas).'));
+          return;
+        }
 
         if (!preserveAlpha) {
           ctx.fillStyle = '#ffffff';
@@ -40,7 +47,14 @@ export function compressImageFile(
         ctx.drawImage(img, 0, 0, width, height);
 
         const mime = preserveAlpha ? 'image/webp' : 'image/jpeg';
-        const dataUrl = canvas.toDataURL(mime, quality);
+        let dataUrl = canvas.toDataURL(mime, quality);
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+          reject(new Error('Gagal mengompres gambar. Coba format JPG atau PNG.'));
+          return;
+        }
         resolve(dataUrl);
       };
       img.src = reader.result;

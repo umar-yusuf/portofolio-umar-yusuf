@@ -157,6 +157,7 @@ export default function Hero() {
               <div className="rounded-panel relative aspect-[4/5] w-full overflow-hidden bg-slate-900">
                 {profile.profileImage && !imgError ? (
                   <img
+                    key={profile.profileImage}
                     src={profile.profileImage}
                     alt={`Foto profil ${profile.name}`}
                     className="h-full w-full object-cover object-top"

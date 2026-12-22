@@ -55,6 +55,7 @@ export default function ProjectImage({ project, aspectClass = 'aspect-[16/10]' }
     return (
       <div className={`relative ${aspectClass} w-full overflow-hidden bg-slate-100 dark:bg-slate-800`}>
         <img
+          key={project.image}
           src={project.image}
           alt={project.title}
           loading="lazy"

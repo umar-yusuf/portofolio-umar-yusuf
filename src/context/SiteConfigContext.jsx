@@ -147,6 +147,18 @@ export function SiteConfigProvider({ children }) {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  // Sync saved config across browser tabs
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key !== STORAGE_KEY) return;
+      const latest = loadSavedConfig();
+      setSavedConfig(latest);
+      setConfig(deepClone(latest));
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   const hasUnsavedChanges = useMemo(
     () => JSON.stringify(config) !== JSON.stringify(savedConfig),
     [config, savedConfig]

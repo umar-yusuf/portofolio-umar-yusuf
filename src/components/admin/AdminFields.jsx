@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImageIcon, Plus, Trash2, Upload, X } from 'lucide-react';
-import { compressImageFile } from '../../utils/imageUtils';
+import { compressImageFile, formatBytes } from '../../utils/imageUtils';
 
 export function SectionCard({ title, description, action, children }) {
   return (
@@ -199,6 +199,11 @@ export function ImageUploaderField({
   const inputRef = useRef(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
+
+  useEffect(() => {
+    setPreviewError(false);
+  }, [value]);
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
@@ -207,6 +212,7 @@ export function ImageUploaderField({
     setLoading(true);
     try {
       const dataUrl = await compressImageFile(file, { maxWidth, quality, preserveAlpha });
+      setPreviewError(false);
       onChange(dataUrl);
     } catch (err) {
       setError(err.message || 'Gagal memproses gambar.');
@@ -217,6 +223,7 @@ export function ImageUploaderField({
   };
 
   const isDataUrl = typeof value === 'string' && value.startsWith('data:image/');
+  const approxBytes = isDataUrl ? Math.round(((value.split(',')[1] || '').length * 3) / 4) : 0;
 
   return (
     <div className="space-y-2.5">
@@ -224,21 +231,28 @@ export function ImageUploaderField({
       <div className="grid gap-3 sm:grid-cols-12">
         <div className="sm:col-span-4">
           <div
-            className={`${aspectClass} flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800 ${
+            className={`${aspectClass} flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 text-center dark:border-slate-700 dark:bg-slate-800 ${
               fit === 'contain' ? 'p-2' : ''
             }`}
           >
-            {value ? (
+            {value && !previewError ? (
               <img
+                key={value}
                 src={value}
                 alt="Pratinjau"
                 className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
+                onLoad={() => setPreviewError(false)}
+                onError={() => setPreviewError(true)}
               />
             ) : (
-              <ImageIcon className="h-6 w-6 text-slate-400" />
+              <div className="flex flex-col items-center gap-1 p-2 text-slate-400">
+                <ImageIcon className="h-6 w-6" />
+                {value && previewError && (
+                  <span className="text-[10px] leading-tight text-slate-500 dark:text-slate-400">
+                    {isDataUrl ? 'Gagal memuat' : 'File belum ada'}
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -248,7 +262,7 @@ export function ImageUploaderField({
             type="text"
             value={
               isDataUrl
-                ? `[Gambar diunggah ke browser — ${preserveAlpha ? 'transparan' : 'JPEG terkompres'}]`
+                ? `[Gambar diunggah — ${preserveAlpha ? 'WebP/SVG' : 'JPEG'} ~${formatBytes(approxBytes)}]`
                 : value ?? ''
             }
             readOnly={isDataUrl}
