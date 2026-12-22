@@ -19,11 +19,19 @@ export default function Education() {
   return (
     <section
       id="pendidikan"
-      className="border-b border-slate-200/70 bg-slate-50 py-20 dark:border-slate-800/80 dark:bg-slate-950 sm:py-24"
+      className="relative overflow-hidden border-b border-slate-200/70 bg-slate-50 py-20 dark:border-slate-800/80 dark:bg-slate-950 sm:py-24"
     >
       <div
+        className="bg-circuit-pattern pointer-events-none absolute inset-0 opacity-65 [mask-image:radial-gradient(ellipse_at_bottom_right,black,transparent_72%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -left-24 bottom-12 h-64 w-64 rounded-full bg-brand-400/10 blur-3xl dark:bg-brand-500/10"
+        aria-hidden="true"
+      />
+      <div
         ref={ref}
-        className={`reveal mx-auto px-4 sm:px-6 lg:px-8 ${containerClass} ${isVisible ? 'is-visible' : ''}`}
+        className={`reveal relative mx-auto px-4 sm:px-6 lg:px-8 ${containerClass} ${isVisible ? 'is-visible' : ''}`}
       >
         <div className="max-w-2xl">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-700 dark:text-brand-400">
