@@ -375,13 +375,14 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="animate-float-slow absolute -right-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-brand-400/20 blur-[95px] dark:bg-brand-500/20" />
-      <div className="animate-float-slower absolute -left-24 bottom-0 h-[24rem] w-[24rem] rounded-full bg-cyan-300/20 blur-[90px] dark:bg-sky-500/12" />
-      <div className="animate-orbit-slow absolute right-[6%] top-[12%] hidden h-56 w-56 rounded-[2rem] border border-brand-500/20 bg-gradient-to-br from-white/40 via-brand-100/10 to-transparent shadow-inner backdrop-blur-[1px] dark:border-brand-400/15 dark:from-brand-400/10 lg:block" />
-      <div className="animate-float-slower absolute left-[4%] top-[18%] hidden h-28 w-28 rotate-12 rounded-2xl border border-brand-500/15 bg-gradient-to-br from-brand-500/5 to-transparent dark:border-brand-400/10 xl:block" />
+      {/* Glow blur hanya aktif penuh di dark mode agar light mode tidak berkabut */}
+      <div className="animate-float-slow absolute -right-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-brand-400/5 blur-[40px] dark:bg-brand-500/20 dark:blur-[95px]" />
+      <div className="animate-float-slower absolute -left-24 bottom-0 h-[24rem] w-[24rem] rounded-full bg-transparent dark:bg-sky-500/12 dark:blur-[90px]" />
+      <div className="animate-orbit-slow absolute right-[6%] top-[12%] hidden h-56 w-56 rounded-[2rem] border border-brand-500/15 bg-transparent dark:border-brand-400/15 dark:from-brand-400/10 lg:block" />
+      <div className="animate-float-slower absolute left-[4%] top-[18%] hidden h-28 w-28 rotate-12 rounded-2xl border border-brand-500/10 bg-transparent dark:border-brand-400/10 xl:block" />
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 h-full w-full opacity-95 dark:opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.32)_0%,rgba(0,0,0,0.75)_45%,rgba(0,0,0,1)_100%)]"
+        className="absolute inset-0 h-full w-full opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0.8)_45%,rgba(0,0,0,1)_100%)]"
       />
     </div>
   );
