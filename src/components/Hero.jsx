@@ -9,7 +9,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  UserCheck,
+  User,
 } from 'lucide-react';
 import { buildMailtoUrl, buildWhatsappUrl } from '../data/portfolioData';
 import { getContainerClass } from '../data/themePresets';
@@ -37,7 +37,7 @@ export default function Hero() {
     profile.currentLocation || currentExp?.location || profile.location;
   const displayCompany = profile.currentCompany || currentExp?.company || '';
 
-  // Default false: tampilkan ikon/monogram dulu, foto baru muncul jika diklik
+  // Default false: tampilkan ikon kecil modern dulu, foto muncul saat diklik
   const [showPhoto, setShowPhoto] = useState(false);
   const [imgError, setImgError] = useState(false);
 
@@ -63,15 +63,17 @@ export default function Hero() {
     Math.min(100, Math.max(0, Number(media?.heroBgOpacity ?? 18))) / 100;
   const enable3D = siteTheme?.enable3DBackground !== false;
 
-  const canShowUploadedPhoto = Boolean(showPhoto && profile.profileImage && !imgError);
+  const canShowUploadedPhoto = Boolean(
+    showPhoto && profile.profileImage && !imgError
+  );
 
   const handleCardMove = (event) => {
     const el = event.currentTarget;
     const rect = el.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--tilt-y', `${(x * 5).toFixed(2)}deg`);
-    el.style.setProperty('--tilt-x', `${(-y * 5).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(x * 4).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-x', `${(-y * 4).toFixed(2)}deg`);
   };
 
   const handleCardLeave = (event) => {
@@ -128,11 +130,11 @@ export default function Hero() {
       )}
 
       <div
-        className={`relative mx-auto grid items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 ${containerClass}`}
+        className={`relative mx-auto grid items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 ${containerClass}`}
       >
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-8">
           {profile.heroBadge && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-800 shadow-2xs dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-800 shadow-2xs dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-600 dark:bg-brand-400" />
@@ -141,7 +143,7 @@ export default function Hero() {
             </div>
           )}
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+          <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.4rem] lg:leading-[1.06]">
             {profile.name}
           </h1>
 
@@ -151,20 +153,20 @@ export default function Hero() {
 
           <div className="mt-4 flex flex-wrap items-center gap-2.5 text-sm font-medium text-slate-800 dark:text-slate-300">
             {displayLocation && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 dark:border-slate-800 dark:bg-slate-900/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1 dark:border-slate-800 dark:bg-slate-900/75">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-700 dark:text-brand-400" />
                 <span>{displayLocation}</span>
               </span>
             )}
             {displayCompany && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 dark:border-slate-800 dark:bg-slate-900/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1 dark:border-slate-800 dark:bg-slate-900/75">
                 <Building2 className="h-3.5 w-3.5 shrink-0 text-brand-700 dark:text-brand-400" />
                 <span>{displayCompany}</span>
               </span>
             )}
           </div>
 
-          <p className="mt-6 max-w-[56ch] rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3 text-base leading-[1.72] text-slate-900 dark:border-0 dark:bg-transparent dark:px-0 dark:py-0 dark:text-slate-300">
+          <p className="mt-6 max-w-[60ch] text-base leading-[1.75] text-slate-700 dark:text-slate-300">
             {profile.heroDescription}
           </p>
 
@@ -229,11 +231,11 @@ export default function Hero() {
           </div>
 
           {profile.heroHighlights?.length > 0 && (
-            <div className="mt-9 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-9 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
               {profile.heroHighlights.map((item, idx) => (
                 <div
                   key={`${item.label}-${idx}`}
-                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900/65"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900/70"
                 >
                   <p className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 dark:text-white">
                     {item.value}
@@ -247,96 +249,55 @@ export default function Hero() {
           )}
         </div>
 
-        {/* Editorial Icon-First Portrait Card (tanpa sertifikat & foto tidak langsung muncul) */}
-        <div className="mx-auto w-full max-w-[345px] sm:max-w-[370px] lg:col-span-5 lg:ml-auto lg:mr-0">
+        {/* Clean Icon-First Card dengan tombol ikon kecil */}
+        <div className="mx-auto w-full max-w-[295px] sm:max-w-[315px] lg:col-span-4 lg:ml-auto lg:mr-0">
           <div
             className="card-3d-tilt relative"
             onMouseMove={enable3D ? handleCardMove : undefined}
             onMouseLeave={enable3D ? handleCardLeave : undefined}
           >
-            <div
-              className="pointer-events-none absolute -inset-3 rounded-[2.25rem] bg-gradient-to-tr from-brand-500/10 via-transparent to-slate-200/40 blur-xl dark:from-brand-500/20 dark:to-sky-500/10 dark:blur-2xl"
-              aria-hidden="true"
-            />
-
-            <div className="relative rounded-[1.85rem] border border-slate-200 bg-white p-2.5 shadow-xl shadow-slate-900/[0.06] ring-1 ring-slate-900/5 dark:border-white/15 dark:bg-slate-900/85 dark:ring-white/10">
+            <div className="relative rounded-[1.85rem] border border-slate-200/90 bg-white p-2.5 shadow-lg shadow-slate-900/[0.05] dark:border-slate-800 dark:bg-slate-900/85">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.35rem] bg-slate-900">
                 {canShowUploadedPhoto ? (
-                  <>
-                    <img
-                      key={profile.profileImage}
-                      src={profile.profileImage}
-                      alt={`Foto profil ${profile.name}`}
-                      className="hero-portrait-img h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
-                      onError={() => setImgError(true)}
-                    />
-                    <div
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent"
-                      aria-hidden="true"
-                    />
-                  </>
+                  <img
+                    key={profile.profileImage}
+                    src={profile.profileImage}
+                    alt={`Foto profil ${profile.name}`}
+                    className="hero-portrait-img h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                    onError={() => setImgError(true)}
+                  />
                 ) : (
-                  <div className="relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 p-6 text-center text-white">
+                  <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950 p-6 text-center text-white">
                     <div
-                      className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-45"
+                      className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-30"
                       aria-hidden="true"
                     />
-                    <div className="relative flex w-full items-center justify-between font-mono text-[11px] text-slate-300/80">
-                      <span>PROFIL</span>
-                      <span>4:5</span>
-                    </div>
-
-                    <div className="relative flex flex-col items-center pb-8">
-                      <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl border border-brand-400/40 bg-brand-500/15 font-mono text-3xl font-bold tracking-tight text-brand-300 shadow-inner">
-                        {profile.monogram || <UserCheck className="h-10 w-10" />}
-                        <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-slate-900 text-brand-300 shadow-md">
-                          <UserCheck className="h-4 w-4" />
+                    <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-brand-400/35 bg-brand-500/15 text-brand-300 shadow-inner">
+                      {profile.monogram ? (
+                        <span className="font-mono text-3xl font-bold tracking-tight">
+                          {profile.monogram}
                         </span>
-                      </div>
-                      <p className="mt-5 text-lg font-bold tracking-tight text-white">
-                        {profile.shortName || profile.name}
-                      </p>
-                      <p className="mt-1 line-clamp-2 text-xs text-slate-300">
-                        {profile.headline}
-                      </p>
-                    </div>
-
-                    <div className="relative mb-12 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[10px] text-slate-200 backdrop-blur-sm">
-                      <Camera className="h-3 w-3 text-brand-300" />
-                      <span>
-                        {imgError
-                          ? 'Foto gagal dimuat · Cek Admin'
-                          : profile.profileImage
-                          ? 'Mode ikon aktif'
-                          : 'Upload foto di Admin'}
-                      </span>
+                      ) : (
+                        <User className="h-11 w-11" />
+                      )}
                     </div>
                   </div>
                 )}
 
                 {profile.profileImage && !imgError && (
-                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-2xl border border-white/20 bg-slate-950/80 px-3 py-2 text-white shadow-lg backdrop-blur-md">
-                    <span className="truncate font-mono text-[11px] text-slate-300">
-                      {showPhoto ? 'Foto profil tampil' : 'Foto disembunyikan'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowPhoto((prev) => !prev)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/20 bg-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:border-brand-400 hover:bg-brand-500 hover:text-slate-950"
-                    >
-                      {showPhoto ? (
-                        <>
-                          <EyeOff className="h-3 w-3" />
-                          Sembunyikan
-                        </>
-                      ) : (
-                        <>
-                          <Camera className="h-3 w-3" />
-                          Tampilkan Foto
-                        </>
-                      )}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPhoto((prev) => !prev)}
+                    aria-label={showPhoto ? 'Sembunyikan foto profil' : 'Tampilkan foto profil'}
+                    title={showPhoto ? 'Sembunyikan foto' : 'Tampilkan foto'}
+                    className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/75 text-white shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-500 hover:text-slate-950"
+                  >
+                    {showPhoto ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Camera className="h-4 w-4" />
+                    )}
+                  </button>
                 )}
               </div>
             </div>
