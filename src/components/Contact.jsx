@@ -78,22 +78,24 @@ export default function Contact() {
                 {contactSection?.description}
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-400"
+                  aria-label="WhatsApp"
+                  title="WhatsApp"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-slate-950 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-400"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  {contactSection?.whatsappButtonLabel || 'Kirim Pesan WhatsApp'}
+                  <MessageCircle className="h-5 w-5" />
                 </a>
                 <a
                   href={mailtoUrl}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/15"
+                  aria-label="Email"
+                  title="Email"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-brand-400/60 hover:bg-white/15"
                 >
-                  <Mail className="h-4 w-4" />
-                  {contactSection?.emailButtonLabel || 'Kirim Email'}
+                  <Mail className="h-5 w-5" />
                 </a>
                 {instagramHref && (
                   <a
@@ -101,10 +103,10 @@ export default function Contact() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Instagram"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-pink-400/60 hover:bg-pink-500/20"
+                    title="Instagram"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-pink-400/60 hover:bg-pink-500/20"
                   >
-                    <Instagram className="h-4 w-4" />
-                    Instagram
+                    <Instagram className="h-5 w-5" />
                   </a>
                 )}
                 {linkedinHref && (
@@ -113,10 +115,10 @@ export default function Contact() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label="LinkedIn"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-sky-400/60 hover:bg-sky-500/20"
+                    title="LinkedIn"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-sky-400/60 hover:bg-sky-500/20"
                   >
-                    <Linkedin className="h-4 w-4" />
-                    LinkedIn
+                    <Linkedin className="h-5 w-5" />
                   </a>
                 )}
               </div>

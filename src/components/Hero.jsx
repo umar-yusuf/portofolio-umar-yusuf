@@ -157,7 +157,7 @@ export default function Hero() {
             {profile.heroDescription}
           </p>
 
-          {/* Primary CTA Buttons */}
+          {/* Primary CTA + Clean Social Icon Row */}
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {siteTheme?.visibleSections?.portfolio !== false && (
               <a
@@ -169,53 +169,53 @@ export default function Hero() {
               </a>
             )}
 
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 transition-all hover:-translate-y-0.5 hover:border-emerald-600/60 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
-            >
-              <MessageCircle className="h-4 w-4" />
-              WhatsApp
-            </a>
+            <div className="flex items-center gap-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-emerald-400/60 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300"
+              >
+                <MessageCircle className="h-4 w-4" />
+              </a>
 
-            <a
-              href={mailtoUrl}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:-translate-y-0.5 hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:text-white"
-            >
-              <Mail className="h-4 w-4" />
-              Email
-            </a>
+              <a
+                href={mailtoUrl}
+                aria-label="Email"
+                title="Email"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/15 dark:hover:text-brand-300"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
 
-            {/* Sleek Social Icon Buttons (Instagram & LinkedIn) */}
-            {(instagramHref || linkedinHref) && (
-              <div className="flex items-center gap-2 pl-0.5">
-                {instagramHref && (
-                  <a
-                    href={instagramHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Instagram"
-                    title="Instagram"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:text-pink-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-pink-400/60 dark:hover:bg-pink-500/15 dark:hover:text-pink-300"
-                  >
-                    <Instagram className="h-4 w-4" />
-                  </a>
-                )}
-                {linkedinHref && (
-                  <a
-                    href={linkedinHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="LinkedIn"
-                    title="LinkedIn"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:bg-sky-50 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-sky-400/60 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
-            )}
+              {instagramHref && (
+                <a
+                  href={instagramHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  title="Instagram"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:text-pink-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-pink-400/60 dark:hover:bg-pink-500/15 dark:hover:text-pink-300"
+                >
+                  <Instagram className="h-4 w-4" />
+                </a>
+              )}
+
+              {linkedinHref && (
+                <a
+                  href={linkedinHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:bg-sky-50 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-sky-400/60 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
+                >
+                  <Linkedin className="h-4 w-4" />
+                </a>
+              )}
+            </div>
           </div>
 
           {profile.heroHighlights?.length > 0 && (

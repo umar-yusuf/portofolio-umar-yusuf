@@ -161,13 +161,8 @@ export function SiteConfigProvider({ children }) {
   );
   const [authReady] = useState(true);
   const [adminUser] = useState(null);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    try {
-      return sessionStorage.getItem('umar_admin_auth') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  // Always require password on fresh visit / page reload
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [cloudStatus, setCloudStatus] = useState(isFirebaseConfigured ? 'syncing' : 'local');
   const [cloudError, setCloudError] = useState('');
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
@@ -424,11 +419,6 @@ export function SiteConfigProvider({ children }) {
       const expected = readStoredPassphrase() || config.admin?.passphrase || DEFAULT_SITE_CONFIG.admin.passphrase;
       if (password === expected) {
         setIsAdminAuthenticated(true);
-        try {
-          sessionStorage.setItem('umar_admin_auth', 'true');
-        } catch {
-          // ignore
-        }
         return { ok: true, error: '' };
       }
       return { ok: false, error: 'Kata sandi admin salah. Silakan coba lagi.' };
