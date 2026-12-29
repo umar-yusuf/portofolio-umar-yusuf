@@ -158,6 +158,14 @@ export default function Portfolio() {
           ))}
         </div>
 
+        <p className="mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
+          Klik salah satu kartu proyek untuk melihat rincian lengkap. Untuk mengganti placeholder
+          dengan screenshot asli, letakkan gambar di folder{' '}
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700 dark:bg-slate-800 dark:text-brand-300">
+            public/images/
+          </code>{' '}
+          atau unggah langsung melalui tampilan Admin.
+        </p>
       </div>
 
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
