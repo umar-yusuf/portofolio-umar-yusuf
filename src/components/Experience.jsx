@@ -95,10 +95,10 @@ export default function Experience() {
           )}
         </div>
 
-        {/* Clean Segmented Pill Filter Bar (matches Portfolio & Navbar) */}
-        <div className="mt-7 overflow-x-auto pb-1">
+        {/* Clean Segmented Pill Filter Bar (no visible scrollbar) */}
+        <div className="no-scrollbar -mx-4 mt-7 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
           <div
-            className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1 shadow-subtle backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85"
+            className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1 shadow-subtle backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:min-w-0 sm:flex-wrap sm:rounded-2xl lg:rounded-full"
             role="tablist"
             aria-label="Filter pengalaman berdasarkan perusahaan"
           >
@@ -363,7 +363,7 @@ export default function Experience() {
                 </div>
 
                 {activeImages.length > 1 && (
-                  <div className="flex gap-2 overflow-x-auto pb-0.5">
+                  <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
                     {activeImages.map((img, idx) => (
                       <button
                         key={`${img.url}-${idx}`}

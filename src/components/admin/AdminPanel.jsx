@@ -217,7 +217,7 @@ export default function AdminPanel({ onApplyThemeMode }) {
         </div>
 
         {/* Mobile horizontal tabs */}
-        <div className="flex gap-1.5 overflow-x-auto border-t border-slate-100 px-3 py-2 dark:border-slate-800 lg:hidden">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-slate-100 px-3 py-2 dark:border-slate-800 lg:hidden">
           {ADMIN_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;

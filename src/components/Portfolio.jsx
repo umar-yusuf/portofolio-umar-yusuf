@@ -54,24 +54,24 @@ export default function Portfolio() {
         ref={ref}
         className={`reveal relative mx-auto px-4 sm:px-6 lg:px-8 ${containerClass} ${isVisible ? 'is-visible' : ''}`}
       >
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+        <div className="flex flex-col gap-5">
+          <div className="max-w-2xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-brand-700 dark:text-brand-400">
-              {portfolioSection?.eyebrow || '03 / Portofolio Proyek'}
+              {portfolioSection?.eyebrow || 'Portofolio Proyek'}
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               {portfolioSection?.title || 'Proyek & Karya Terpilih'}
             </h2>
             {portfolioSection?.subtitle && (
-              <p className="mt-2 max-w-xl text-sm text-slate-600 dark:text-slate-400">
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                 {portfolioSection.subtitle}
               </p>
             )}
           </div>
 
-          <div className="overflow-x-auto pb-1">
+          <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
             <div
-              className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1 shadow-subtle backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85"
+              className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1 shadow-subtle backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:min-w-0 sm:flex-wrap"
               role="tablist"
               aria-label="Filter kategori portofolio"
             >
@@ -84,7 +84,7 @@ export default function Portfolio() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCategory(category)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
                       isActive
                         ? 'bg-brand-600 text-white shadow-sm dark:bg-brand-500 dark:text-slate-950'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'

@@ -6,6 +6,7 @@ import {
   Film,
   Gauge,
   ImageIcon,
+  Images,
   Router,
   Wifi,
 } from 'lucide-react';
@@ -41,27 +42,60 @@ const CATEGORY_THEMES = {
   },
 };
 
+export function getProjectGallery(project) {
+  if (!project) return [];
+  const items = [];
+  const seen = new Set();
+
+  if (project.image) {
+    items.push({ url: project.image, caption: '' });
+    seen.add(project.image);
+  }
+
+  (project.images || []).forEach((img) => {
+    const url = typeof img === 'string' ? img : img?.url;
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    items.push({
+      url,
+      caption: typeof img === 'string' ? '' : img?.caption || '',
+    });
+  });
+
+  return items;
+}
+
 export default function ProjectImage({ project, aspectClass = 'aspect-[16/10]' }) {
+  const gallery = getProjectGallery(project);
+  const coverUrl = gallery[0]?.url || project.image || '';
+  const extraCount = gallery.length;
+
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     setImgError(false);
-  }, [project.image]);
+  }, [coverUrl]);
 
   const Icon = PROJECT_ICONS[project.icon] || ImageIcon;
   const theme = CATEGORY_THEMES[project.category] || CATEGORY_THEMES['Software Development'];
 
-  if (project.image && !imgError) {
+  if (coverUrl && !imgError) {
     return (
       <div className={`relative ${aspectClass} w-full overflow-hidden bg-slate-100 dark:bg-slate-800`}>
         <img
-          key={project.image}
-          src={project.image}
+          key={coverUrl}
+          src={coverUrl}
           alt={project.title}
           loading="lazy"
           onError={() => setImgError(true)}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
+        {extraCount > 1 && (
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 font-mono text-[10px] font-semibold text-white backdrop-blur-sm">
+            <Images className="h-3 w-3" />
+            {extraCount} Foto
+          </span>
+        )}
       </div>
     );
   }

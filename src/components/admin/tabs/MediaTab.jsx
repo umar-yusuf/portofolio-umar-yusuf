@@ -82,6 +82,32 @@ export default function MediaTab({ config, setConfig }) {
     setConfig((prev) => ({ ...prev, projects: next }));
   };
 
+  const addProjectExtraImage = (idx) => {
+    const next = [...projects];
+    next[idx] = {
+      ...next[idx],
+      images: [...(next[idx].images || []), { url: '', caption: '' }],
+    };
+    setConfig((prev) => ({ ...prev, projects: next }));
+  };
+
+  const updateProjectExtraImage = (pIdx, imgIdx, val) => {
+    const next = [...projects];
+    const imgs = [...(next[pIdx].images || [])];
+    imgs[imgIdx] = { ...imgs[imgIdx], url: val };
+    next[pIdx] = { ...next[pIdx], images: imgs };
+    setConfig((prev) => ({ ...prev, projects: next }));
+  };
+
+  const removeProjectExtraImage = (pIdx, imgIdx) => {
+    const next = [...projects];
+    next[pIdx] = {
+      ...next[pIdx],
+      images: (next[pIdx].images || []).filter((_, i) => i !== imgIdx),
+    };
+    setConfig((prev) => ({ ...prev, projects: next }));
+  };
+
   const updateEducationLogo = (val) => {
     setConfig((prev) => ({
       ...prev,
@@ -342,17 +368,17 @@ export default function MediaTab({ config, setConfig }) {
       </SectionCard>
 
       <SectionCard
-        title={`5. Screenshot Portofolio Proyek (${projects.length})`}
-        description="Import screenshot asli untuk menggantikan seluruh placeholder proyek sekaligus."
+        title={`5. Screenshot & Galeri Portofolio Proyek (${projects.length})`}
+        description="Import cover utama dan gambar tambahan untuk setiap proyek — otomatis tampil sebagai slider galeri di modal proyek."
       >
         <div className="space-y-6">
           {projects.map((project, idx) => (
             <div
               key={project.id || idx}
-              className="border-b border-slate-100 pb-6 last:border-b-0 last:pb-0 dark:border-slate-800"
+              className="space-y-4 border-b border-slate-100 pb-6 last:border-b-0 last:pb-0 dark:border-slate-800"
             >
               <ImageUploaderField
-                label={`#${project.number} · ${project.title}`}
+                label={`#${project.number} · ${project.title} — Cover Utama`}
                 value={project.image || ''}
                 onChange={(val) => updateProjectImage(idx, val)}
                 maxWidth={760}
@@ -360,6 +386,52 @@ export default function MediaTab({ config, setConfig }) {
                 aspectClass="aspect-[16/10]"
                 placeholder={`/images/${project.imageHint || `project-${idx + 1}.jpg`}`}
               />
+
+              <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Gambar Tambahan ({(project.images || []).length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => addProjectExtraImage(idx)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-700 dark:bg-brand-500 dark:text-slate-950"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Tambah Gambar
+                  </button>
+                </div>
+
+                {(project.images || []).map((img, imgIdx) => (
+                  <div
+                    key={imgIdx}
+                    className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[11px] text-slate-500">
+                        Gambar #{imgIdx + 2} {img.caption ? `— ${img.caption}` : ''}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeProjectExtraImage(idx, imgIdx)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:underline dark:text-rose-400"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Hapus Slot
+                      </button>
+                    </div>
+                    <ImageUploaderField
+                      label="File / Path Gambar"
+                      value={img.url || ''}
+                      onChange={(val) => updateProjectExtraImage(idx, imgIdx, val)}
+                      maxWidth={760}
+                      quality={0.7}
+                      aspectClass="aspect-[16/10]"
+                      placeholder={`/images/project-${idx + 1}-${imgIdx + 2}.jpg`}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>

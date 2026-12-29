@@ -71,6 +71,15 @@
       linear-gradient(to bottom, rgb(var(--brand-400) / 0.055) 1px, transparent 1px);
     background-size: 32px 32px, 64px 64px, 64px 64px;
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .reveal {
