@@ -43,11 +43,9 @@ const IT_TOKENS = [
   'PING',
 ];
 
-// Build a clean 3D IT network topology sphere with live packet routes
 function createNetworkScene() {
   const nodes = [];
 
-  // Fibonacci sphere for balanced, modern 3D network globe
   const count = 30;
   const radius = 215;
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -65,7 +63,6 @@ function createNetworkScene() {
     });
   }
 
-  // Outer satellite nodes (representing remote sites / cloud / endpoints)
   const satellites = 8;
   for (let i = 0; i < satellites; i += 1) {
     const angle = (i / satellites) * Math.PI * 2 + 0.35;
@@ -80,7 +77,6 @@ function createNetworkScene() {
     });
   }
 
-  // Connect nearby nodes into a crisp mesh topology
   const edges = [];
   for (let i = 0; i < nodes.length; i += 1) {
     for (let j = i + 1; j < nodes.length; j += 1) {
@@ -95,7 +91,6 @@ function createNetworkScene() {
     }
   }
 
-  // Animated data packets traveling along selected network routes
   const packets = Array.from({ length: 14 }, (_, i) => ({
     edgeIndex: (i * 5) % Math.max(edges.length, 1),
     progress: (i * 0.17) % 1,
@@ -103,7 +98,6 @@ function createNetworkScene() {
     reverse: i % 2 === 1,
   }));
 
-  // Floating subtle IT telemetry labels in 3D space
   const glyphs = IT_TOKENS.map((text, i) => {
     const angle = (i / IT_TOKENS.length) * Math.PI * 2;
     const dist = 290 + (i % 3) * 95;
@@ -116,7 +110,6 @@ function createNetworkScene() {
     };
   });
 
-  // Concentric orbital signal rings
   const ringPoints = (r, segments = 64, tilt = 0) =>
     Array.from({ length: segments + 1 }, (_, i) => {
       const a = (i / segments) * Math.PI * 2;
@@ -210,8 +203,8 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
       const cy = mode === 'hero' ? height * 0.46 : height * 0.5;
       const fov = 720;
 
-      // 1. Crisp 3D perspective server/network floor grid
-      const gridAlpha = dark ? 0.16 : 0.13;
+      // Grid sedikit dinaikkan di light mode agar tetap berasa
+      const gridAlpha = dark ? 0.18 : 0.19;
       const gridY = 230;
       const gridTilt = 0.42 + pointer.y * 0.03;
       const gridSpin = elapsed * 0.016 + pointer.x * 0.04;
@@ -243,12 +236,11 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
       const rotY = elapsed * 0.11 + pointer.x * 0.25;
       const rotX = 0.24 + Math.sin(elapsed * 0.22) * 0.08 + pointer.y * 0.12;
 
-      // 2. Orbital signal rings (satellite / wireless coverage aesthetic)
       ctx.save();
       scene.rings.forEach((ring, rIdx) => {
         ctx.setLineDash(rIdx === 0 ? [4, 7] : [2, 10]);
         ctx.lineWidth = rIdx === 0 ? 1.1 : 0.9;
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(dark ? 0.22 : 0.17).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(dark ? 0.24 : 0.24).toFixed(3)})`;
         ctx.beginPath();
         ring.forEach((pt, idx) => {
           const p = project(
@@ -269,7 +261,6 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
       });
       ctx.restore();
 
-      // 3. Project 3D topology nodes
       const projected = scene.nodes.map((n) => {
         const floatY = n.y + Math.sin(elapsed * 0.8 + n.phase) * 7;
         return {
@@ -279,8 +270,7 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
         };
       });
 
-      // 4. Draw network mesh edges
-      const edgeBase = dark ? 0.28 : 0.22;
+      const edgeBase = dark ? 0.3 : 0.29;
       ctx.lineWidth = 1;
       for (let i = 0; i < scene.edges.length; i += 1) {
         const [a, bIdx, strength] = scene.edges[i];
@@ -296,7 +286,6 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
         ctx.stroke();
       }
 
-      // 5. Animated data packets racing across network edges
       if (scene.edges.length > 0) {
         scene.packets.forEach((pkt) => {
           const [a, bIdx] = scene.edges[pkt.edgeIndex % scene.edges.length];
@@ -306,14 +295,13 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
           const x = p1.sx + (p2.sx - p1.sx) * t;
           const y = p1.sy + (p2.sy - p1.sy) * t;
 
-          // Trailing comet tail
           const tTail = Math.max(0, t - 0.16);
           const tx = p1.sx + (p2.sx - p1.sx) * tTail;
           const ty = p1.sy + (p2.sy - p1.sy) * tTail;
 
           const grad = ctx.createLinearGradient(tx, ty, x, y);
           grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
-          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${(dark ? 0.85 : 0.72).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${(dark ? 0.88 : 0.82).toFixed(2)})`);
           ctx.strokeStyle = grad;
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -321,30 +309,27 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
           ctx.lineTo(x, y);
           ctx.stroke();
 
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(dark ? 0.95 : 0.85).toFixed(2)})`;
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(dark ? 0.96 : 0.9).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(x, y, 2.3, 0, Math.PI * 2);
           ctx.fill();
         });
       }
 
-      // 6. Draw nodes (hubs get double pulsing ring)
       projected.forEach((p, idx) => {
         const radius = Math.max(1.2, p.size * p.scale);
-        const alpha = Math.max(0.2, Math.min(dark ? 0.88 : 0.68, (p.scale - 0.45) * 0.95));
+        const alpha = Math.max(0.24, Math.min(dark ? 0.9 : 0.78, (p.scale - 0.45) * 0.95));
 
         if (p.isHub) {
-          const pulse = prefersReducedMotion
-            ? 1
-            : 1 + Math.sin(elapsed * 2 + idx) * 0.28;
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.35).toFixed(3)})`;
+          const pulse = prefersReducedMotion ? 1 : 1 + Math.sin(elapsed * 2 + idx) * 0.28;
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.36).toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(p.sx, p.sy, radius * 2.5 * pulse, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.22).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.24).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, radius * 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -355,7 +340,6 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
         ctx.fill();
       });
 
-      // 7. Subtle floating IT/network monospace glyphs for unmistakable identity
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -364,7 +348,7 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
         const p = project(gl.x, gy, gl.z, rotY * 0.55, rotX * 0.65, cx, cy, fov);
         if (p.sx < -40 || p.sx > width + 40 || p.sy < -20 || p.sy > height + 20) return;
         const fontSize = Math.round(Math.max(9, Math.min(13, 11 * p.scale)));
-        const alpha = Math.max(0.06, Math.min(dark ? 0.26 : 0.2, (p.scale - 0.45) * 0.28));
+        const alpha = Math.max(0.1, Math.min(dark ? 0.28 : 0.26, (p.scale - 0.45) * 0.3));
         ctx.font = `600 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
         ctx.fillText(gl.text, p.sx, p.sy);
@@ -392,35 +376,14 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Soft tech-blue / brand volumetric lighting */}
       <div className="animate-float-slow absolute -right-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-brand-400/20 blur-[95px] dark:bg-brand-500/20" />
       <div className="animate-float-slower absolute -left-24 bottom-0 h-[24rem] w-[24rem] rounded-full bg-cyan-300/20 blur-[90px] dark:bg-sky-500/12" />
-      {/* Subtle 3D geometric frames for modern depth */}
       <div className="animate-orbit-slow absolute right-[6%] top-[12%] hidden h-56 w-56 rounded-[2rem] border border-brand-500/20 bg-gradient-to-br from-white/40 via-brand-100/10 to-transparent shadow-inner backdrop-blur-[1px] dark:border-brand-400/15 dark:from-brand-400/10 lg:block" />
       <div className="animate-float-slower absolute left-[4%] top-[18%] hidden h-28 w-28 rotate-12 rounded-2xl border border-brand-500/15 bg-gradient-to-br from-brand-500/5 to-transparent dark:border-brand-400/10 xl:block" />
-      {/* Crisp fade mask so text on left stays ultra readable */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 h-full w-full [mask-image:linear-gradient(to_right,rgba(0,0,0,0.42)_0%,rgba(0,0,0,0.88)_45%,rgba(0,0,0,1)_100%)]"
+        className="absolute inset-0 h-full w-full opacity-90 dark:opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.72)_45%,rgba(0,0,0,1)_100%)]"
       />
     </div>
   );
 }
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Glow lembut: sangat tipis di light mode, lebih hidup di dark mode */}
-      <div className="animate-float-slow absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-brand-400/10 blur-[110px] dark:bg-brand-500/20" />
-      <div className="animate-float-slower absolute -left-24 bottom-0 h-[22rem] w-[22rem] rounded-full bg-slate-200/50 blur-[100px] dark:bg-sky-500/12" />
-
-      {/* Frame geometris: disembunyikan di light mode agar editorial tetap bersih */}
-      <div className="animate-orbit-slow absolute right-[6%] top-[12%] hidden h-56 w-56 rounded-[2rem] border border-brand-400/15 bg-brand-400/10 backdrop-blur-[1px] dark:lg:block" />
-
-      {/* Mask lebih kuat di kiri agar teks hero tidak tertabrak node/label 3D */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full opacity-55 dark:opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.06)_0%,rgba(0,0,0,0.35)_45%,rgba(0,0,0,0.9)_100%)]"
-      />
-    </div>
-  );
-
