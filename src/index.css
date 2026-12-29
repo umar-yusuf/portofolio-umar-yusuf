@@ -176,3 +176,12 @@
     transition: none;
   }
 }
+
+.hero-portrait-img {
+  filter: saturate(0.88) contrast(1.03);
+}
+
+.dark .hero-portrait-img {
+  filter: none;
+}
+
