@@ -1,6 +1,26 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { DEFAULT_SITE_CONFIG } from '../data/portfolioData';
 import { ACCENT_PRESETS, FONT_OPTIONS, RADIUS_OPTIONS } from '../data/themePresets';
+import {
+  ADMIN_EMAIL,
+  FIRESTORE_SAFE_LIMIT_BYTES,
+  estimateJsonBytes,
+  isFirebaseConfigured,
+  loginAdminWithFirebase,
+  logoutAdminFromFirebase,
+  sanitizeConfigForCloud,
+  saveRemoteConfig,
+  subscribeAdminAuth,
+  subscribeRemoteConfig,
+} from '../lib/firebase';
 
 const STORAGE_KEY = 'umar_portfolio_config_v1';
 
@@ -86,6 +106,14 @@ function applyThemeToDocument(theme) {
   }
 }
 
+function persistLocalCache(cfg) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+  } catch {
+    // ignore storage quota errors on local cache when cloud sync is active
+  }
+}
+
 const SiteConfigContext = createContext(null);
 
 export function SiteConfigProvider({ children }) {
@@ -94,14 +122,31 @@ export function SiteConfigProvider({ children }) {
   const [isAdminOpen, setIsAdminOpen] = useState(() =>
     typeof window !== 'undefined' ? window.location.hash === '#admin' : false
   );
+  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+  const [adminUser, setAdminUser] = useState(null);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
+    if (isFirebaseConfigured) return false;
     try {
       return sessionStorage.getItem('umar_admin_auth') === 'true';
     } catch {
       return false;
     }
   });
+  const [cloudStatus, setCloudStatus] = useState(isFirebaseConfigured ? 'syncing' : 'local');
+  const [cloudError, setCloudError] = useState('');
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [remoteDocExists, setRemoteDocExists] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState(null);
+
+  const hasUnsavedRef = useRef(false);
+  const hasUnsavedChanges = useMemo(
+    () => JSON.stringify(config) !== JSON.stringify(savedConfig),
+    [config, savedConfig]
+  );
+  useEffect(() => {
+    hasUnsavedRef.current = hasUnsavedChanges;
+  }, [hasUnsavedChanges]);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type, id: Date.now() });
@@ -109,9 +154,73 @@ export function SiteConfigProvider({ children }) {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3200);
+    const timer = setTimeout(() => setToast(null), 3800);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  // 1. Real-time sync with Firebase Firestore (/portfolio/main) across all devices
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setCloudStatus('local');
+      return undefined;
+    }
+
+    setCloudStatus('syncing');
+    const unsubscribe = subscribeRemoteConfig(
+      (remote, meta) => {
+        if (meta?.empty || !remote) {
+          setRemoteDocExists(false);
+          setCloudStatus('empty');
+          setCloudError('');
+          return;
+        }
+
+        const { updatedAt, ...remoteContent } = remote;
+        const merged = mergeWithDefaults(DEFAULT_SITE_CONFIG, remoteContent);
+        // Never keep any remote admin.passphrase field
+        if (merged.admin) delete merged.admin.passphrase;
+
+        setRemoteDocExists(true);
+        setCloudStatus('synced');
+        setCloudError('');
+        setLastSyncedAt(updatedAt || new Date().toISOString());
+        setSavedConfig(merged);
+        persistLocalCache(merged);
+
+        // Only overwrite the editor draft if user has no unsaved edits in progress
+        if (!hasUnsavedRef.current) {
+          setConfig(deepClone(merged));
+        }
+      },
+      (err) => {
+        console.error('Gagal sinkronisasi Firestore:', err);
+        setCloudStatus('error');
+        setCloudError(
+          err?.code === 'permission-denied'
+            ? 'Akses baca Firestore ditolak. Periksa Firestore Rules untuk /portfolio/main.'
+            : err?.message || 'Tidak dapat terhubung ke Firebase Firestore.'
+        );
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  // 2. Track Firebase Auth session
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setAuthReady(true);
+      return undefined;
+    }
+
+    const unsubscribe = subscribeAdminAuth((user) => {
+      setAdminUser(user);
+      setIsAdminAuthenticated(Boolean(user));
+      setAuthReady(true);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // Apply CSS custom properties whenever theme config changes (live preview!)
   useEffect(() => {
@@ -140,6 +249,10 @@ export function SiteConfigProvider({ children }) {
         ? 'image/png'
         : customFavicon.startsWith('data:image/jpeg')
         ? 'image/jpeg'
+        : customFavicon.startsWith('data:image/svg')
+        ? 'image/svg+xml'
+        : customFavicon.startsWith('data:image/webp')
+        ? 'image/webp'
         : 'image/x-icon';
       link.href = customFavicon;
     } else {
@@ -157,31 +270,59 @@ export function SiteConfigProvider({ children }) {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Sync saved config across browser tabs
+  // Sync localStorage cache across same-device browser tabs
   useEffect(() => {
     const handleStorage = (event) => {
-      if (event.key !== STORAGE_KEY) return;
+      if (event.key !== STORAGE_KEY || isFirebaseConfigured) return;
       const latest = loadSavedConfig();
       setSavedConfig(latest);
-      setConfig(deepClone(latest));
+      if (!hasUnsavedRef.current) {
+        setConfig(deepClone(latest));
+      }
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  const hasUnsavedChanges = useMemo(
-    () => JSON.stringify(config) !== JSON.stringify(savedConfig),
-    [config, savedConfig]
-  );
-
   const saveConfig = useCallback(
-    (overrideConfig) => {
+    async (overrideConfig) => {
       const next = overrideConfig ? deepClone(overrideConfig) : deepClone(config);
+      setIsSaving(true);
+
+      if (isFirebaseConfigured) {
+        try {
+          const updatedAt = await saveRemoteConfig(next);
+          persistLocalCache(next);
+          setSavedConfig(next);
+          setConfig(deepClone(next));
+          setRemoteDocExists(true);
+          setCloudStatus('synced');
+          setCloudError('');
+          setLastSyncedAt(updatedAt);
+          showToast('Tersimpan online & langsung sinkron ke semua perangkat!');
+          return true;
+        } catch (error) {
+          console.error('Gagal menyimpan ke Firestore:', error);
+          setCloudStatus('error');
+          if (error?.code === 'permission-denied') {
+            showToast('Sesi login admin berakhir atau ditolak Firestore Rules. Silakan login ulang.', 'error');
+          } else if (error?.code === 'payload-too-large' || error?.code === 'resource-exhausted') {
+            showToast(error.message || 'Ukuran gambar/data melebihi batas 1 MB Firestore.', 'error');
+          } else {
+            showToast(`Gagal menyimpan ke cloud: ${error?.message || 'periksa koneksi internet.'}`, 'error');
+          }
+          return false;
+        } finally {
+          setIsSaving(false);
+        }
+      }
+
+      // Offline / local fallback when VITE_FIREBASE_* env vars are not set
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         setSavedConfig(next);
         setConfig(deepClone(next));
-        showToast('Perubahan berhasil disimpan di browser.');
+        showToast('Tersimpan lokal (mode offline — Firebase belum dikonfigurasi).', 'info');
         return true;
       } catch (error) {
         showToast(
@@ -191,6 +332,8 @@ export function SiteConfigProvider({ children }) {
           'error'
         );
         return false;
+      } finally {
+        setIsSaving(false);
       }
     },
     [config, showToast]
@@ -201,8 +344,16 @@ export function SiteConfigProvider({ children }) {
     showToast('Perubahan belum disimpan dibatalkan.', 'info');
   }, [savedConfig, showToast]);
 
-  const resetToDefault = useCallback(() => {
+  const resetToDefault = useCallback(async () => {
     const fresh = deepClone(DEFAULT_SITE_CONFIG);
+    if (isFirebaseConfigured && isAdminAuthenticated) {
+      const ok = await saveConfig(fresh);
+      if (ok) {
+        showToast('Tampilan & data di semua perangkat dikembalikan ke bawaan awal.', 'info');
+      }
+      return ok;
+    }
+
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -211,10 +362,11 @@ export function SiteConfigProvider({ children }) {
     setSavedConfig(fresh);
     setConfig(deepClone(fresh));
     showToast('Tampilan & data dikembalikan ke bawaan awal.', 'info');
-  }, [showToast]);
+    return true;
+  }, [isAdminAuthenticated, saveConfig, showToast]);
 
   const importConfigJson = useCallback(
-    (parsed) => {
+    async (parsed) => {
       const merged = mergeWithDefaults(DEFAULT_SITE_CONFIG, parsed);
       return saveConfig(merged);
     },
@@ -236,38 +388,52 @@ export function SiteConfigProvider({ children }) {
   }, []);
 
   const authenticateAdmin = useCallback(
-    (passphrase) => {
+    async (emailOrPassword, maybePassword) => {
+      // Support both (email, password) and legacy (password) signatures
+      const email = maybePassword !== undefined ? emailOrPassword : ADMIN_EMAIL;
+      const password = maybePassword !== undefined ? maybePassword : emailOrPassword;
+
+      if (isFirebaseConfigured) {
+        const result = await loginAdminWithFirebase(email, password);
+        if (result.ok) {
+          setIsAdminAuthenticated(true);
+        }
+        return result;
+      }
+
       const expected = config.admin?.passphrase || DEFAULT_SITE_CONFIG.admin.passphrase;
-      if (passphrase === expected) {
+      if (password === expected) {
         setIsAdminAuthenticated(true);
         try {
           sessionStorage.setItem('umar_admin_auth', 'true');
         } catch {
           // ignore
         }
-        return true;
+        return { ok: true, error: '' };
       }
-      return false;
+      return { ok: false, error: 'Kata sandi lokal salah.' };
     },
     [config.admin?.passphrase]
   );
 
-  const logoutAdmin = useCallback(() => {
-    setIsAdminAuthenticated(false);
-    try {
-      sessionStorage.removeItem('umar_admin_auth');
-    } catch {
-      // ignore
+  const logoutAdmin = useCallback(async () => {
+    if (isFirebaseConfigured) {
+      await logoutAdminFromFirebase();
+    } else {
+      try {
+        sessionStorage.removeItem('umar_admin_auth');
+      } catch {
+        // ignore
+      }
     }
+    setAdminUser(null);
+    setIsAdminAuthenticated(false);
   }, []);
 
-  const storageSizeBytes = useMemo(() => {
-    try {
-      return new Blob([JSON.stringify(config)]).size;
-    } catch {
-      return 0;
-    }
-  }, [config]);
+  const storageSizeBytes = useMemo(
+    () => estimateJsonBytes(isFirebaseConfigured ? sanitizeConfigForCloud(config) : config),
+    [config]
+  );
 
   const value = {
     config,
@@ -281,9 +447,19 @@ export function SiteConfigProvider({ children }) {
     isAdminOpen,
     openAdmin,
     closeAdmin,
+    authReady,
+    adminUser,
+    adminEmail: ADMIN_EMAIL,
     isAdminAuthenticated,
     authenticateAdmin,
     logoutAdmin,
+    isFirebaseEnabled: isFirebaseConfigured,
+    cloudStatus,
+    cloudError,
+    lastSyncedAt,
+    remoteDocExists,
+    isSaving,
+    storageLimitBytes: isFirebaseConfigured ? FIRESTORE_SAFE_LIMIT_BYTES : 4.5 * 1024 * 1024,
     storageSizeBytes,
     toast,
     showToast,

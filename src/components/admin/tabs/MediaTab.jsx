@@ -3,14 +3,13 @@ import { useSiteConfig } from '../../../context/SiteConfigContext';
 import { formatBytes } from '../../../utils/imageUtils';
 import { ImageUploaderField, SectionCard } from '../AdminFields';
 
-const SAFE_LIMIT_BYTES = 4.5 * 1024 * 1024;
-
 export default function MediaTab({ config, setConfig }) {
-  const { storageSizeBytes } = useSiteConfig();
+  const { storageSizeBytes, storageLimitBytes, isFirebaseEnabled } = useSiteConfig();
   const { media = {}, profile, experiences = [], projects = [], education, organizations = [] } =
     config;
 
-  const usagePercent = Math.min(100, Math.round((storageSizeBytes / SAFE_LIMIT_BYTES) * 100));
+  const limitBytes = storageLimitBytes || 950 * 1024;
+  const usagePercent = Math.min(100, Math.round((storageSizeBytes / limitBytes) * 100));
 
   const updateMedia = (patch) => {
     setConfig((prev) => ({
@@ -94,7 +93,11 @@ export default function MediaTab({ config, setConfig }) {
                 <strong className="font-mono text-slate-800 dark:text-slate-200">
                   {formatBytes(storageSizeBytes)}
                 </strong>{' '}
-                dari batas aman ~4.5 MB penyimpanan browser ({usagePercent}%).
+                dari batas aman{' '}
+                <strong className="font-mono text-slate-800 dark:text-slate-200">
+                  {formatBytes(limitBytes)}
+                </strong>{' '}
+                {isFirebaseEnabled ? 'dokumen cloud Firebase' : 'penyimpanan browser'} ({usagePercent}%).
               </p>
             </div>
           </div>
@@ -114,9 +117,21 @@ export default function MediaTab({ config, setConfig }) {
         <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600 dark:bg-slate-800/60 dark:text-slate-400">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
           <span>
-            Semua gambar yang diimport otomatis dikompres agar hemat kuota. Jika selesai mengedit,
-            klik <strong>Simpan Perubahan</strong> di kanan atas; untuk tayang permanen di Vercel,
-            unduh <strong>portfolioData.js</strong> di tab <strong>Kontak & Publish</strong>.
+            {isFirebaseEnabled ? (
+              <>
+                Gambar yang diimport otomatis dikompres agar muat dalam satu dokumen cloud Firebase
+                (maks <strong>{formatBytes(limitBytes)}</strong>) dan langsung sinkron ke semua HP
+                &amp; laptop. Untuk gambar resolusi tinggi/banyak, taruh filenya di folder{' '}
+                <code className="font-mono">public/images/</code> di GitHub lalu isi path-nya.
+              </>
+            ) : (
+              <>
+                Semua gambar yang diimport otomatis dikompres agar hemat kuota. Jika selesai
+                mengedit, klik <strong>Simpan Perubahan</strong> di kanan atas; untuk tayang
+                permanen di Vercel, unduh <strong>portfolioData.js</strong> di tab{' '}
+                <strong>Kontak &amp; Publish</strong>.
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -164,8 +179,8 @@ export default function MediaTab({ config, setConfig }) {
             label="Foto Profil Hero (Rasio 4:5)"
             value={profile.profileImage}
             onChange={updateProfileImage}
-            maxWidth={700}
-            quality={0.8}
+            maxWidth={560}
+            quality={0.75}
             aspectClass="aspect-[4/5] max-w-[150px]"
             placeholder="/images/profile-umar.jpg"
           />
@@ -175,8 +190,8 @@ export default function MediaTab({ config, setConfig }) {
               label="Gambar Latar Belakang Hero (Opsional)"
               value={media.heroBackground}
               onChange={(val) => updateMedia({ heroBackground: val })}
-              maxWidth={1300}
-              quality={0.72}
+              maxWidth={960}
+              quality={0.68}
               aspectClass="aspect-[16/9]"
               placeholder="/images/hero-bg.jpg"
               hint="Gunakan gambar bernuansa tenang agar teks Hero tetap tajam dibaca."
@@ -210,8 +225,8 @@ export default function MediaTab({ config, setConfig }) {
             label="Banner / Foto Seksi Tentang Saya (Opsional)"
             value={media.aboutBanner}
             onChange={(val) => updateMedia({ aboutBanner: val })}
-            maxWidth={1100}
-            quality={0.76}
+            maxWidth={820}
+            quality={0.7}
             aspectClass="aspect-[16/7]"
             placeholder="/images/about-banner.jpg"
           />
@@ -220,8 +235,8 @@ export default function MediaTab({ config, setConfig }) {
               label="Gambar / Scan Sertifikat BNSP (Bisa Diklik Zoom)"
               value={media.certificationImage}
               onChange={(val) => updateMedia({ certificationImage: val })}
-              maxWidth={1100}
-              quality={0.8}
+              maxWidth={860}
+              quality={0.74}
               aspectClass="aspect-[16/10]"
               placeholder="/images/sertifikat-bnsp.jpg"
             />
@@ -231,8 +246,8 @@ export default function MediaTab({ config, setConfig }) {
               label="Latar Belakang Kartu Sertifikasi BNSP (Opsional)"
               value={media.certificationBg}
               onChange={(val) => updateMedia({ certificationBg: val })}
-              maxWidth={900}
-              quality={0.72}
+              maxWidth={720}
+              quality={0.66}
               aspectClass="aspect-[16/10]"
               placeholder="/images/cert-bg.jpg"
             />
@@ -300,8 +315,8 @@ export default function MediaTab({ config, setConfig }) {
                       label="File / Path Gambar"
                       value={img.url || ''}
                       onChange={(val) => updateExpImage(idx, imgIdx, val)}
-                      maxWidth={1000}
-                      quality={0.75}
+                      maxWidth={760}
+                      quality={0.68}
                       aspectClass="aspect-[16/10]"
                       placeholder={`/images/company-${idx + 1}-photo-${imgIdx + 1}.jpg`}
                     />
@@ -327,8 +342,8 @@ export default function MediaTab({ config, setConfig }) {
                 label={`#${project.number} · ${project.title}`}
                 value={project.image || ''}
                 onChange={(val) => updateProjectImage(idx, val)}
-                maxWidth={1100}
-                quality={0.76}
+                maxWidth={760}
+                quality={0.7}
                 aspectClass="aspect-[16/10]"
                 placeholder={`/images/${project.imageHint || `project-${idx + 1}.jpg`}`}
               />
@@ -383,8 +398,8 @@ export default function MediaTab({ config, setConfig }) {
             label="Latar Belakang Kartu Kontak (Opsional)"
             value={media.contactBackground}
             onChange={(val) => updateMedia({ contactBackground: val })}
-            maxWidth={1200}
-            quality={0.72}
+            maxWidth={820}
+            quality={0.66}
             aspectClass="aspect-[16/9]"
             placeholder="/images/contact-bg.jpg"
           />
