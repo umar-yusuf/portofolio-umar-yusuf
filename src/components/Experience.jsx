@@ -329,7 +329,7 @@ export default function Experience() {
                       </p>
                       <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[10px] text-slate-200">
                         <Images className="h-3 w-3 text-brand-300" />
-                        Tambahkan foto di Admin → Pengalaman
+                       
                       </span>
                     </div>
                   )}
