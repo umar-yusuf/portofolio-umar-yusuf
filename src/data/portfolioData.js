@@ -7,10 +7,20 @@ export const DEFAULT_SITE_CONFIG = {
     heroPattern: 'dots',
     enable3DBackground: true,
     defaultMode: 'light',
-    sectionOrder: ['hero', 'about', 'experience', 'portfolio', 'education', 'skills', 'contact'],
+    sectionOrder: [
+      'hero',
+      'about',
+      'certifications',
+      'experience',
+      'portfolio',
+      'education',
+      'skills',
+      'contact',
+    ],
     visibleSections: {
       hero: true,
       about: true,
+      certifications: true,
       experience: true,
       portfolio: true,
       education: true,
@@ -57,10 +67,32 @@ export const DEFAULT_SITE_CONFIG = {
     ],
   },
   aboutSection: {
-    eyebrow: '01 / Tentang Saya',
+    eyebrow: 'Tentang Saya',
     title: 'Profil Profesional',
     showCertification: true,
   },
+  certificationsSection: {
+    eyebrow: 'Sertifikasi & Lisensi',
+    title: 'Sertifikasi Kompetensi',
+    subtitle: 'Daftar sertifikasi resmi dan lisensi profesional yang telah diraih.',
+  },
+  certifications: [
+    {
+      id: 'bnsp-web-2024',
+      badge: 'Sertifikasi Kompetensi BNSP',
+      title: 'Pembuatan Pemrograman Web',
+      field: 'Bidang Pekerjaan Programmer Komputer',
+      organization: 'Badan Nasional Sertifikasi Profesi (BNSP)',
+      issuer: 'LSP Politeknik Negeri Ujung Pandang',
+      issuedDate: '24 Desember 2024',
+      validity: 'Berlaku 3 tahun',
+      yearShort: '2024',
+      credentialId: '',
+      credentialUrl: '',
+      image: '',
+      featured: true,
+    },
+  ],
   certification: {
     badge: 'Sertifikasi Kompetensi BNSP',
     title: 'Pembuatan Pemrograman Web',
@@ -98,7 +130,7 @@ export const DEFAULT_SITE_CONFIG = {
     },
   ],
   experienceSection: {
-    eyebrow: '02 / Pengalaman Kerja',
+    eyebrow: 'Pengalaman Kerja',
     title: 'Perjalanan Karier',
     subtitle: 'Diurutkan dari pengalaman terbaru hingga magang',
   },
@@ -256,7 +288,7 @@ export const DEFAULT_SITE_CONFIG = {
     },
   ],
   portfolioSection: {
-    eyebrow: '03 / Portofolio Proyek',
+    eyebrow: 'Portofolio Proyek',
     title: 'Proyek & Karya Terpilih',
     subtitle:
       'Rangkuman 7 proyek infrastruktur IT, pengembangan aplikasi berbasis web, serta karya desain grafis & dokumentasi media sosial.',
@@ -461,7 +493,7 @@ export const DEFAULT_SITE_CONFIG = {
     },
   ],
   educationSection: {
-    eyebrow: '04 / Pendidikan & Organisasi',
+    eyebrow: 'Pendidikan & Organisasi',
     title: 'Latar Akademik & Kepemimpinan',
   },
   education: {
@@ -508,7 +540,7 @@ export const DEFAULT_SITE_CONFIG = {
     },
   ],
   skillsSection: {
-    eyebrow: '05 / Keterampilan',
+    eyebrow: 'Keterampilan',
     title: 'Kompetensi Teknis & Non-Teknis',
   },
   skills: {
@@ -540,7 +572,7 @@ export const DEFAULT_SITE_CONFIG = {
     ],
   },
   contactSection: {
-    eyebrow: '06 / Kontak',
+    eyebrow: 'Kontak',
     title: 'Mari Terhubung & Berkolaborasi',
     description:
       'Tertarik berdiskusi mengenai kebutuhan infrastruktur IT, dukungan jaringan & ERP, atau pengembangan sistem berbasis web? Jangan ragu untuk menghubungi saya melalui WhatsApp maupun email.',

@@ -2,6 +2,7 @@ import { CheckCircle2, Info, SlidersHorizontal, XCircle } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
+import Certifications from './components/Certifications';
 import Experience from './components/Experience';
 import Portfolio from './components/Portfolio';
 import Education from './components/Education';
@@ -15,6 +16,7 @@ import { useTheme } from './hooks/useTheme';
 const SECTION_COMPONENTS = {
   hero: Hero,
   about: About,
+  certifications: Certifications,
   experience: Experience,
   portfolio: Portfolio,
   education: Education,

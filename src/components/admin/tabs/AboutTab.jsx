@@ -1,11 +1,10 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Info, Plus, Trash2 } from 'lucide-react';
 import {
   ImageUploaderField,
   SectionCard,
   SelectField,
   TextAreaField,
   TextField,
-  ToggleField,
 } from '../AdminFields';
 
 const PILLAR_ICON_OPTIONS = [
@@ -21,7 +20,7 @@ const PILLAR_ICON_OPTIONS = [
 ];
 
 export default function AboutTab({ config, setConfig }) {
-  const { aboutSection, aboutPillars, certification, media = {} } = config;
+  const { aboutSection, aboutPillars, media = {} } = config;
 
   const updateMedia = (patch) => {
     setConfig((prev) => ({
@@ -34,13 +33,6 @@ export default function AboutTab({ config, setConfig }) {
     setConfig((prev) => ({
       ...prev,
       aboutSection: { ...prev.aboutSection, ...patch },
-    }));
-  };
-
-  const updateCert = (patch) => {
-    setConfig((prev) => ({
-      ...prev,
-      certification: { ...prev.certification, ...patch },
     }));
   };
 
@@ -69,7 +61,15 @@ export default function AboutTab({ config, setConfig }) {
 
   return (
     <div className="space-y-6">
-      <SectionCard title="Header Seksi Tentang Saya">
+      <div className="flex items-start gap-2.5 rounded-2xl border border-brand-200/80 bg-brand-50/70 px-4 py-3 text-xs text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+        <span>
+          Sertifikasi sekarang memiliki menu khusus di tab <strong>Sertifikasi</strong> agar Anda
+          dapat menambahkan banyak sertifikasi & lisensi secara fleksibel.
+        </span>
+      </div>
+
+      <SectionCard title="Header & Banner Seksi Tentang Saya">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Label Kecil (Eyebrow)"
@@ -82,78 +82,14 @@ export default function AboutTab({ config, setConfig }) {
             onChange={(val) => updateSection({ title: val })}
           />
         </div>
-      </SectionCard>
-
-      <SectionCard
-        title="Kartu Sertifikasi Kompetensi (BNSP)"
-        description="Highlight sertifikasi yang tampil di samping ringkasan profil dan di bawah foto Hero."
-      >
-        <div className="mb-4">
-          <ToggleField
-            label="Tampilkan Kartu Sertifikasi di Seksi Tentang"
-            checked={aboutSection.showCertification !== false}
-            onChange={(val) => updateSection({ showCertification: val })}
-          />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Label Singkat (di bawah foto Hero)"
-            value={certification.badge}
-            onChange={(val) => updateCert({ badge: val })}
-          />
-          <TextField
-            label="Tahun Singkat"
-            value={certification.yearShort}
-            onChange={(val) => updateCert({ yearShort: val })}
-          />
-          <TextField
-            label="Nama Lembaga Sertifikasi"
-            value={certification.organization}
-            onChange={(val) => updateCert({ organization: val })}
-          />
-          <TextField
-            label="Judul Kompetensi"
-            value={certification.title}
-            onChange={(val) => updateCert({ title: val })}
-          />
-          <TextField
-            label="Bidang Pekerjaan"
-            value={certification.field}
-            onChange={(val) => updateCert({ field: val })}
-          />
-          <TextField
-            label="Lembaga Penerbit (LSP)"
-            value={certification.issuer}
-            onChange={(val) => updateCert({ issuer: val })}
-          />
-          <TextField
-            label="Tanggal Terbit"
-            value={certification.issuedDate}
-            onChange={(val) => updateCert({ issuedDate: val })}
-          />
-          <TextField
-            label="Masa Berlaku"
-            value={certification.validity}
-            onChange={(val) => updateCert({ validity: val })}
-          />
-        </div>
-        <div className="mt-5 space-y-5 border-t border-slate-100 pt-5 dark:border-slate-800">
-          <ImageUploaderField
-            label="Scan / Foto Sertifikat BNSP (Opsional — bisa diklik zoom)"
-            value={media.certificationImage || ''}
-            onChange={(val) => updateMedia({ certificationImage: val })}
-            maxWidth={1100}
-            quality={0.8}
-            aspectClass="aspect-[16/10]"
-            placeholder="/images/sertifikat-bnsp.jpg"
-          />
+        <div className="mt-5 border-t border-slate-100 pt-5 dark:border-slate-800">
           <ImageUploaderField
             label="Banner Foto Seksi Tentang Saya (Opsional)"
             value={media.aboutBanner || ''}
             onChange={(val) => updateMedia({ aboutBanner: val })}
-            maxWidth={1100}
-            quality={0.76}
-            aspectClass="aspect-[16/7]"
+            maxWidth={820}
+            quality={0.7}
+            aspectClass="aspect-[16/9]"
             placeholder="/images/about-banner.jpg"
           />
         </div>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import {
   Award,
+  BadgeCheck,
   Briefcase,
   Cloud,
   CloudOff,
@@ -24,6 +25,7 @@ import ThemeTab from './tabs/ThemeTab';
 import MediaTab from './tabs/MediaTab';
 import ProfileTab from './tabs/ProfileTab';
 import AboutTab from './tabs/AboutTab';
+import CertificationsTab from './tabs/CertificationsTab';
 import ExperienceTab from './tabs/ExperienceTab';
 import PortfolioTab from './tabs/PortfolioTab';
 import EducationTab from './tabs/EducationTab';
@@ -36,7 +38,8 @@ const ADMIN_TABS = [
   { id: 'theme', label: 'Tema & Tampilan', icon: Palette },
   { id: 'media', label: 'Gambar & Media', icon: ImageIcon },
   { id: 'profile', label: 'Hero & Profil', icon: User },
-  { id: 'about', label: 'Tentang & BNSP', icon: Award },
+  { id: 'about', label: 'Tentang Saya', icon: Award },
+  { id: 'certifications', label: 'Sertifikasi', icon: BadgeCheck },
   { id: 'experience', label: 'Pengalaman', icon: Briefcase },
   { id: 'portfolio', label: 'Portofolio', icon: FolderKanban },
   { id: 'education', label: 'Pendidikan', icon: GraduationCap },
@@ -312,6 +315,9 @@ export default function AdminPanel({ onApplyThemeMode }) {
           {activeTab === 'media' && <MediaTab config={config} setConfig={setConfig} />}
           {activeTab === 'profile' && <ProfileTab config={config} setConfig={setConfig} />}
           {activeTab === 'about' && <AboutTab config={config} setConfig={setConfig} />}
+          {activeTab === 'certifications' && (
+            <CertificationsTab config={config} setConfig={setConfig} />
+          )}
           {activeTab === 'experience' && <ExperienceTab config={config} setConfig={setConfig} />}
           {activeTab === 'portfolio' && <PortfolioTab config={config} setConfig={setConfig} />}
           {activeTab === 'education' && <EducationTab config={config} setConfig={setConfig} />}

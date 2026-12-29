@@ -180,7 +180,8 @@ export const HERO_PATTERN_OPTIONS = [
 
 export const SECTION_LABELS = {
   hero: 'Hero & Foto Profil',
-  about: 'Tentang Saya & BNSP',
+  about: 'Tentang Saya',
+  certifications: 'Sertifikasi & Lisensi',
   experience: 'Pengalaman Kerja',
   portfolio: 'Portofolio Proyek',
   education: 'Pendidikan & Organisasi',

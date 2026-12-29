@@ -66,6 +66,37 @@ function mergeWithDefaults(defaults, overrides) {
     result.theme.sectionOrder = [...currentOrder, ...missing];
   }
 
+  // Backward-compatible migration: legacy singular `certification` -> `certifications` array
+  const hasSavedCertsArray =
+    overrides && Array.isArray(overrides.certifications) && overrides.certifications.length > 0;
+  if (!hasSavedCertsArray && overrides?.certification?.title) {
+    const legacy = overrides.certification;
+    result.certifications = [
+      {
+        id: 'legacy-cert-1',
+        badge: legacy.badge || 'Sertifikasi',
+        title: legacy.title || '',
+        field: legacy.field || '',
+        organization: legacy.organization || '',
+        issuer: legacy.issuer || '',
+        issuedDate: legacy.issuedDate || '',
+        validity: legacy.validity || '',
+        yearShort: legacy.yearShort || '',
+        credentialId: legacy.credentialId || '',
+        credentialUrl: legacy.credentialUrl || '',
+        image: overrides?.media?.certificationImage || legacy.image || '',
+        featured: true,
+      },
+    ];
+  } else if (
+    Array.isArray(result.certifications) &&
+    result.certifications.length > 0 &&
+    !result.certifications[0].image &&
+    result.media?.certificationImage
+  ) {
+    result.certifications[0].image = result.media.certificationImage;
+  }
+
   return result;
 }
 

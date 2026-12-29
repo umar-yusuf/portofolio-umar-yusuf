@@ -5,8 +5,27 @@ import { ImageUploaderField, SectionCard } from '../AdminFields';
 
 export default function MediaTab({ config, setConfig }) {
   const { storageSizeBytes, storageLimitBytes, isFirebaseEnabled } = useSiteConfig();
-  const { media = {}, profile, experiences = [], projects = [], education, organizations = [] } =
-    config;
+  const {
+    media = {},
+    profile,
+    certifications = [],
+    experiences = [],
+    projects = [],
+    education,
+    organizations = [],
+  } = config;
+
+  const updateCertImage = (idx, val) => {
+    setConfig((prev) => {
+      const next = [...(prev.certifications || [])];
+      next[idx] = { ...next[idx], image: val };
+      return {
+        ...prev,
+        certifications: next,
+        certification: next.find((c) => c.featured) || next[0] || prev.certification,
+      };
+    });
+  };
 
   const limitBytes = storageLimitBytes || 950 * 1024;
   const usagePercent = Math.min(100, Math.round((storageSizeBytes / limitBytes) * 100));
@@ -217,8 +236,8 @@ export default function MediaTab({ config, setConfig }) {
       </SectionCard>
 
       <SectionCard
-        title="3. Tentang Saya & Sertifikasi BNSP"
-        description="Banner dokumentasi di seksi Tentang, scan sertifikat BNSP (bisa diperbesar saat diklik), dan latar kartu sertifikasi."
+        title={`3. Tentang Saya & Gambar Sertifikasi (${certifications.length})`}
+        description="Banner dokumentasi di seksi Tentang serta scan/foto untuk setiap sertifikasi."
       >
         <div className="space-y-6">
           <ImageUploaderField
@@ -227,31 +246,25 @@ export default function MediaTab({ config, setConfig }) {
             onChange={(val) => updateMedia({ aboutBanner: val })}
             maxWidth={820}
             quality={0.7}
-            aspectClass="aspect-[16/7]"
+            aspectClass="aspect-[16/9]"
             placeholder="/images/about-banner.jpg"
           />
-          <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-            <ImageUploaderField
-              label="Gambar / Scan Sertifikat BNSP (Bisa Diklik Zoom)"
-              value={media.certificationImage}
-              onChange={(val) => updateMedia({ certificationImage: val })}
-              maxWidth={860}
-              quality={0.74}
-              aspectClass="aspect-[16/10]"
-              placeholder="/images/sertifikat-bnsp.jpg"
-            />
-          </div>
-          <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-            <ImageUploaderField
-              label="Latar Belakang Kartu Sertifikasi BNSP (Opsional)"
-              value={media.certificationBg}
-              onChange={(val) => updateMedia({ certificationBg: val })}
-              maxWidth={720}
-              quality={0.66}
-              aspectClass="aspect-[16/10]"
-              placeholder="/images/cert-bg.jpg"
-            />
-          </div>
+          {certifications.map((cert, idx) => (
+            <div
+              key={cert.id || idx}
+              className="border-t border-slate-100 pt-5 dark:border-slate-800"
+            >
+              <ImageUploaderField
+                label={`Sertifikasi #${idx + 1} — ${cert.title} (${cert.badge || 'Sertifikasi'})`}
+                value={cert.image || (idx === 0 ? media.certificationImage : '') || ''}
+                onChange={(val) => updateCertImage(idx, val)}
+                maxWidth={860}
+                quality={0.74}
+                aspectClass="aspect-[16/10]"
+                placeholder="/images/sertifikat-bnsp.jpg"
+              />
+            </div>
+          ))}
         </div>
       </SectionCard>
 

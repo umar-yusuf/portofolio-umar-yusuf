@@ -6,6 +6,7 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 
 const SECTION_NAV_META = {
   about: { href: '#tentang', label: 'Tentang' },
+  certifications: { href: '#sertifikasi', label: 'Sertifikasi' },
   experience: { href: '#pengalaman', label: 'Pengalaman' },
   portfolio: { href: '#portofolio', label: 'Portofolio' },
   education: { href: '#pendidikan', label: 'Pendidikan' },

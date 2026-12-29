@@ -550,36 +550,52 @@ export async function downloadCvDocx(config, options = {}) {
     }
   }
 
-  // CERTIFICATION
-  if (certification?.title) {
+  // CERTIFICATIONS (supports multiple certifications + legacy singular fallback)
+  const certList =
+    Array.isArray(config.certifications) && config.certifications.length > 0
+      ? config.certifications
+      : certification?.title
+      ? [certification]
+      : [];
+
+  if (certList.length > 0) {
     bodyChildren.push(sectionHeading(labels.certification, palette.primary, fontName, isColored));
-    bodyChildren.push(
-      new Paragraph({
-        spacing: { before: 30, after: 40, line: 260 },
-        shading: isColored ? { fill: palette.light, type: ShadingType.CLEAR } : undefined,
-        border: isColored
-          ? {
-              left: { color: palette.primary, space: 8, style: BorderStyle.SINGLE, size: 18 },
-            }
-          : undefined,
-        indent: isColored ? { left: 100 } : undefined,
-        children: [
-          new TextRun({
-            text: `${certification.badge}: ${certification.title}`,
-            bold: true,
-            size: 19,
-            font: fontName,
-            color: isColored ? palette.dark : '000000',
-          }),
-          new TextRun({
-            text: ` — ${certification.field}. ${labels.issuedBy} ${certification.issuer} (${certification.issuedDate}, ${certification.validity}).`,
-            size: 18,
-            font: fontName,
-            color: '334155',
-          }),
-        ],
-      })
-    );
+    certList.forEach((cert) => {
+      const metaParts = [];
+      if (cert.field) metaParts.push(cert.field);
+      const issuedParts = [cert.issuer, cert.issuedDate].filter(Boolean).join(', ');
+      if (issuedParts) metaParts.push(`${labels.issuedBy} ${issuedParts}`);
+      if (cert.validity) metaParts.push(cert.validity);
+      if (cert.credentialId) metaParts.push(`ID: ${cert.credentialId}`);
+
+      bodyChildren.push(
+        new Paragraph({
+          spacing: { before: 30, after: 45, line: 260 },
+          shading: isColored ? { fill: palette.light, type: ShadingType.CLEAR } : undefined,
+          border: isColored
+            ? {
+                left: { color: palette.primary, space: 8, style: BorderStyle.SINGLE, size: 18 },
+              }
+            : undefined,
+          indent: isColored ? { left: 100 } : undefined,
+          children: [
+            new TextRun({
+              text: cert.badge ? `${cert.badge}: ${cert.title}` : cert.title,
+              bold: true,
+              size: 19,
+              font: fontName,
+              color: isColored ? palette.dark : '000000',
+            }),
+            new TextRun({
+              text: metaParts.length > 0 ? ` — ${metaParts.join('. ')}.` : '',
+              size: 18,
+              font: fontName,
+              color: '334155',
+            }),
+          ],
+        })
+      );
+    });
   }
 
   // ORGANIZATIONS

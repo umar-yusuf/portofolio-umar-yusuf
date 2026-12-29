@@ -117,14 +117,33 @@ export function buildCvHtml(config, options = {}) {
       </section>`
     : '';
 
-  const certHtml = certification?.title
-    ? `<section class="cv-section">
-        <h2>${esc(labels.certification)}</h2>
-        <div class="cert-card">
-          <strong>${esc(certification.badge)}: ${esc(certification.title)}</strong> — ${esc(certification.field)}. ${esc(labels.issuedBy)} ${esc(certification.issuer)} (${esc(certification.issuedDate)}, ${esc(certification.validity)}).
-        </div>
-      </section>`
-    : '';
+  const certList =
+    Array.isArray(config.certifications) && config.certifications.length > 0
+      ? config.certifications
+      : certification?.title
+      ? [certification]
+      : [];
+
+  const certHtml =
+    certList.length > 0
+      ? `<section class="cv-section">
+          <h2>${esc(labels.certification)}</h2>
+          ${certList
+            .map((cert) => {
+              const titleText = cert.badge ? `${cert.badge}: ${cert.title}` : cert.title;
+              const details = [];
+              if (cert.field) details.push(esc(cert.field));
+              const issuedParts = [cert.issuer, cert.issuedDate].filter(Boolean).join(', ');
+              if (issuedParts) details.push(`${esc(labels.issuedBy)} ${esc(issuedParts)}`);
+              if (cert.validity) details.push(esc(cert.validity));
+              if (cert.credentialId) details.push(`ID: ${esc(cert.credentialId)}`);
+              return `<div class="cert-card" style="margin-bottom: 6px;">
+                <strong>${esc(titleText)}</strong>${details.length > 0 ? ` — ${details.join('. ')}.` : ''}
+              </div>`;
+            })
+            .join('')}
+        </section>`
+      : '';
 
   const orgHtml =
     includeOrganizations && organizations.length > 0

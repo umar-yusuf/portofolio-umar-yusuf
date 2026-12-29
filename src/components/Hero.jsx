@@ -17,7 +17,15 @@ import Ambient3DBackground from './Ambient3DBackground';
 
 export default function Hero() {
   const { config } = useSiteConfig();
-  const { profile, media, certification, theme: siteTheme } = config;
+  const { profile, media, certifications = [], certification: legacyCert, theme: siteTheme } =
+    config;
+  const featuredCert =
+    certifications.find((c) => c.featured) ||
+    certifications[0] ||
+    legacyCert ||
+    null;
+  const featuredCertImage =
+    featuredCert?.image || media?.certificationImage || '';
   const [imgError, setImgError] = useState(false);
   const [certModalOpen, setCertModalOpen] = useState(false);
 
@@ -110,10 +118,10 @@ export default function Hero() {
               <MapPin className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               {profile.location}
             </span>
-            {certification?.issuer && (
+            {featuredCert?.issuer && (
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-                {certification.issuer}
+                {featuredCert.issuer}
               </span>
             )}
           </div>
@@ -215,29 +223,31 @@ export default function Hero() {
                 )}
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-slate-800/70">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600/10 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300">
-                    <Award className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
-                      {certification.badge}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                      {certification.title}
-                    </p>
+              {featuredCert && (
+                <div className="mt-3 flex items-center justify-between gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-slate-800/70">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600/10 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300">
+                      <Award className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                        {featuredCert.badge}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                        {featuredCert.title}
+                      </p>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setCertModalOpen(true)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-brand-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 dark:border-brand-500/30 dark:bg-slate-900 dark:text-brand-300 dark:hover:bg-brand-500/15"
+                  >
+                    <Eye className="h-3 w-3" />
+                    Lihat
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCertModalOpen(true)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-brand-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 dark:border-brand-500/30 dark:bg-slate-900 dark:text-brand-300 dark:hover:bg-brand-500/15"
-                >
-                  <Eye className="h-3 w-3" />
-                  Lihat
-                </button>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -246,8 +256,8 @@ export default function Hero() {
       <CertificationModal
         isOpen={certModalOpen}
         onClose={() => setCertModalOpen(false)}
-        certification={certification}
-        imageUrl={media?.certificationImage}
+        certification={featuredCert}
+        imageUrl={featuredCertImage}
       />
     </section>
   );
