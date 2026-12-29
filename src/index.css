@@ -23,7 +23,20 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-white text-slate-900 antialiased selection:bg-brand-500/20 selection:text-brand-900;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .dark body,
+  html.dark body {
+    @apply bg-slate-950 text-slate-100 selection:bg-brand-400/25 selection:text-brand-100;
   }
 
   section[id] {
@@ -32,44 +45,53 @@
 }
 
 @layer utilities {
+  /* Light mode dibuat sangat halus agar teks tetap kontras */
   .bg-dot-grid {
-    background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
   .dark .bg-dot-grid {
-    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
   .bg-blueprint-grid {
     background-image:
-      linear-gradient(to right, rgb(var(--brand-700) / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--brand-700) / 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+      linear-gradient(to right, rgb(var(--brand-700) / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brand-700) / 0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
   .dark .bg-blueprint-grid {
     background-image:
-      linear-gradient(to right, rgb(var(--brand-400) / 0.1) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--brand-400) / 0.1) 1px, transparent 1px);
-    background-size: 24px 24px;
+      linear-gradient(to right, rgb(var(--brand-400) / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brand-400) / 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
   .bg-circuit-pattern {
     background-image:
-      radial-gradient(rgb(var(--brand-600) / 0.14) 1px, transparent 1px),
-      linear-gradient(to right, rgb(var(--brand-600) / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--brand-600) / 0.045) 1px, transparent 1px);
-    background-size: 32px 32px, 64px 64px, 64px 64px;
+      radial-gradient(rgb(var(--brand-600) / 0.06) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--brand-600) / 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brand-600) / 0.02) 1px, transparent 1px);
+    background-size: 36px 36px, 72px 72px, 72px 72px;
   }
 
   .dark .bg-circuit-pattern {
     background-image:
-      radial-gradient(rgb(var(--brand-400) / 0.18) 1px, transparent 1px),
-      linear-gradient(to right, rgb(var(--brand-400) / 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--brand-400) / 0.055) 1px, transparent 1px);
-    background-size: 32px 32px, 64px 64px, 64px 64px;
+      radial-gradient(rgb(var(--brand-400) / 0.14) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--brand-400) / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brand-400) / 0.045) 1px, transparent 1px);
+    background-size: 36px 36px, 72px 72px, 72px 72px;
+  }
+
+  .surface-card {
+    @apply rounded-[var(--radius-card)] border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03];
+  }
+
+  .dark .surface-card {
+    @apply border-slate-800/80 bg-slate-900/80 shadow-none;
   }
 
   .no-scrollbar {
@@ -84,9 +106,9 @@
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(14px);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-visible {
@@ -99,7 +121,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-16px, 20px, 0) scale(1.04);
+    transform: translate3d(-12px, 14px, 0) scale(1.03);
   }
 }
 
@@ -108,7 +130,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(18px, -16px, 0) scale(1.05);
+    transform: translate3d(14px, -12px, 0) scale(1.03);
   }
 }
 
@@ -117,20 +139,20 @@
     transform: perspective(900px) rotateX(22deg) rotateY(-18deg) rotateZ(12deg) translateY(0);
   }
   50% {
-    transform: perspective(900px) rotateX(16deg) rotateY(-8deg) rotateZ(20deg) translateY(-14px);
+    transform: perspective(900px) rotateX(16deg) rotateY(-8deg) rotateZ(20deg) translateY(-10px);
   }
 }
 
 .animate-float-slow {
-  animation: floatSlow 14s ease-in-out infinite;
+  animation: floatSlow 16s ease-in-out infinite;
 }
 
 .animate-float-slower {
-  animation: floatSlower 18s ease-in-out infinite;
+  animation: floatSlower 20s ease-in-out infinite;
 }
 
 .animate-orbit-slow {
-  animation: orbitSlow 16s ease-in-out infinite;
+  animation: orbitSlow 18s ease-in-out infinite;
 }
 
 .card-3d-tilt {
