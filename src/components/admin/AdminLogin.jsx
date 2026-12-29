@@ -123,10 +123,6 @@ export default function AdminLogin() {
             </button>
           </form>
 
-          <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
-
-          </div>
         </div>
       </div>
     </div>
