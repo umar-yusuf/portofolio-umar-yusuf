@@ -49,11 +49,15 @@ export const DEFAULT_SITE_CONFIG = {
     heroBadge: 'Tersertifikasi BNSP · Pembuatan Pemrograman Web',
     headline: 'IT Infrastructure, Network & ERP Support | Web Developer',
     location: 'Soppeng, Sulawesi Selatan',
+    currentLocation: 'Sampit, Kalimantan Tengah',
+    currentCompany: '',
     heroDescription:
       'Lulusan D4 Teknik Komputer dan Jaringan yang berfokus pada keandalan infrastruktur IT, jaringan komputer, dukungan sistem ERP, pengelolaan aset IT, serta pengembangan aplikasi web internal yang berdampak nyata bagi operasional perusahaan.',
     phoneDisplay: '085137164464',
     phoneInternational: '6285137164464',
     email: 'umaryusufra@gmail.com',
+    instagramUrl: '',
+    linkedinUrl: '',
     whatsappMessage:
       'Halo Umar Yusuf, saya melihat portofolio Anda dan ingin berdiskusi lebih lanjut.',
     emailSubject: 'Diskusi / Kolaborasi - Portofolio',

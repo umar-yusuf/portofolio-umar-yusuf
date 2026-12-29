@@ -58,7 +58,21 @@ export default function ProfileTab({ config, setConfig }) {
             hint="Maksimal 3 huruf, tampil di pojok kiri atas Navbar."
           />
           <TextField
-            label="Lokasi / Domisili"
+            label="Domisili Sekarang (Tampil di Hero & Kontak)"
+            value={profile.currentLocation ?? ''}
+            onChange={(val) => updateProfile({ currentLocation: val })}
+            placeholder="Contoh: Sampit, Kalimantan Tengah"
+            hint="Jika dikosongkan, otomatis memakai lokasi pengalaman aktif atau kota asal."
+          />
+          <TextField
+            label="Perusahaan Aktif Sekarang (Tampil di Hero)"
+            value={profile.currentCompany ?? ''}
+            onChange={(val) => updateProfile({ currentCompany: val })}
+            placeholder="Kosongkan untuk otomatis dari pengalaman 'Aktif'"
+            hint="Otomatis menampilkan perusahaan yang ditandai Aktif pada tab Pengalaman."
+          />
+          <TextField
+            label="Kota Asal (Data CV / Opsional)"
             value={profile.location}
             onChange={(val) => updateProfile({ location: val })}
           />
@@ -155,8 +169,8 @@ export default function ProfileTab({ config, setConfig }) {
       </SectionCard>
 
       <SectionCard
-        title="Kontak Langsung (WhatsApp & Email)"
-        description="Dipakai otomatis untuk semua tombol CTA WhatsApp dan Email di Hero, Navbar, Kontak, dan Footer."
+        title="Kontak Langsung & Media Sosial"
+        description="Dipakai otomatis untuk semua tombol & ikon di Hero, Navbar, Kontak, dan Footer."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
@@ -180,6 +194,20 @@ export default function ProfileTab({ config, setConfig }) {
             label="Subjek Email Otomatis"
             value={profile.emailSubject}
             onChange={(val) => updateProfile({ emailSubject: val })}
+          />
+          <TextField
+            label="URL Instagram"
+            value={profile.instagramUrl ?? ''}
+            onChange={(val) => updateProfile({ instagramUrl: val })}
+            placeholder="https://instagram.com/username_anda"
+            hint="Kosongkan jika tidak ingin menampilkan ikon Instagram."
+          />
+          <TextField
+            label="URL LinkedIn"
+            value={profile.linkedinUrl ?? ''}
+            onChange={(val) => updateProfile({ linkedinUrl: val })}
+            placeholder="https://linkedin.com/in/username_anda"
+            hint="Kosongkan jika tidak ingin menampilkan ikon LinkedIn."
           />
         </div>
         <div className="mt-4">

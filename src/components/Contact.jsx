@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Check,
   Copy,
+  Instagram,
+  Linkedin,
   Mail,
   MapPin,
   MessageCircle,
@@ -17,6 +19,16 @@ export default function Contact() {
   const { profile, media, contactSection, theme } = config;
   const whatsappUrl = buildWhatsappUrl(profile);
   const mailtoUrl = buildMailtoUrl(profile);
+  const instagramHref = profile.instagramUrl
+    ? /^https?:\/\//i.test(profile.instagramUrl.trim())
+      ? profile.instagramUrl.trim()
+      : `https://${profile.instagramUrl.trim()}`
+    : '';
+  const linkedinHref = profile.linkedinUrl
+    ? /^https?:\/\//i.test(profile.linkedinUrl.trim())
+      ? profile.linkedinUrl.trim()
+      : `https://${profile.linkedinUrl.trim()}`
+    : '';
   const containerClass = getContainerClass(theme?.containerWidth);
   const contactBgOpacity = Math.min(100, Math.max(0, Number(media?.contactBgOpacity ?? 22))) / 100;
 
@@ -71,18 +83,42 @@ export default function Contact() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-400"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-400"
                 >
                   <MessageCircle className="h-4 w-4" />
                   {contactSection?.whatsappButtonLabel || 'Kirim Pesan WhatsApp'}
                 </a>
                 <a
                   href={mailtoUrl}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/15"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white/15"
                 >
                   <Mail className="h-4 w-4" />
                   {contactSection?.emailButtonLabel || 'Kirim Email'}
                 </a>
+                {instagramHref && (
+                  <a
+                    href={instagramHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Instagram"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-pink-400/60 hover:bg-pink-500/20"
+                  >
+                    <Instagram className="h-4 w-4" />
+                    Instagram
+                  </a>
+                )}
+                {linkedinHref && (
+                  <a
+                    href={linkedinHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-sky-400/60 hover:bg-sky-500/20"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                    LinkedIn
+                  </a>
+                )}
               </div>
             </div>
 
@@ -93,8 +129,10 @@ export default function Contact() {
                     <MapPin className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs text-slate-400">Domisili</p>
-                    <p className="truncate text-sm font-semibold text-white">{profile.location}</p>
+                    <p className="text-xs text-slate-400">Domisili Sekarang</p>
+                    <p className="truncate text-sm font-semibold text-white">
+                      {profile.currentLocation || profile.location}
+                    </p>
                   </div>
                 </div>
               </div>
