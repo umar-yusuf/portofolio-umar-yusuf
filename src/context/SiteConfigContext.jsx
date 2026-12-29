@@ -10,19 +10,25 @@ import {
 import { DEFAULT_SITE_CONFIG } from '../data/portfolioData';
 import { ACCENT_PRESETS, FONT_OPTIONS, RADIUS_OPTIONS } from '../data/themePresets';
 import {
-  ADMIN_EMAIL,
   FIRESTORE_SAFE_LIMIT_BYTES,
   estimateJsonBytes,
   isFirebaseConfigured,
-  loginAdminWithFirebase,
-  logoutAdminFromFirebase,
   sanitizeConfigForCloud,
   saveRemoteConfig,
-  subscribeAdminAuth,
   subscribeRemoteConfig,
 } from '../lib/firebase';
 
 const STORAGE_KEY = 'umar_portfolio_config_v1';
+const PASSPHRASE_KEY = 'umar_admin_passphrase_v1';
+
+function readStoredPassphrase() {
+  if (typeof window === 'undefined') return DEFAULT_SITE_CONFIG.admin.passphrase;
+  try {
+    return localStorage.getItem(PASSPHRASE_KEY) || DEFAULT_SITE_CONFIG.admin.passphrase;
+  } catch {
+    return DEFAULT_SITE_CONFIG.admin.passphrase;
+  }
+}
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -153,10 +159,9 @@ export function SiteConfigProvider({ children }) {
   const [isAdminOpen, setIsAdminOpen] = useState(() =>
     typeof window !== 'undefined' ? window.location.hash === '#admin' : false
   );
-  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
-  const [adminUser, setAdminUser] = useState(null);
+  const [authReady] = useState(true);
+  const [adminUser] = useState(null);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    if (isFirebaseConfigured) return false;
     try {
       return sessionStorage.getItem('umar_admin_auth') === 'true';
     } catch {
@@ -208,8 +213,8 @@ export function SiteConfigProvider({ children }) {
 
         const { updatedAt, ...remoteContent } = remote;
         const merged = mergeWithDefaults(DEFAULT_SITE_CONFIG, remoteContent);
-        // Never keep any remote admin.passphrase field
-        if (merged.admin) delete merged.admin.passphrase;
+        // Keep local admin passphrase instead of reading from public cloud doc
+        merged.admin = { passphrase: readStoredPassphrase() };
 
         setRemoteDocExists(true);
         setCloudStatus('synced');
@@ -237,21 +242,7 @@ export function SiteConfigProvider({ children }) {
     return () => unsubscribe();
   }, []);
 
-  // 2. Track Firebase Auth session
-  useEffect(() => {
-    if (!isFirebaseConfigured) {
-      setAuthReady(true);
-      return undefined;
-    }
-
-    const unsubscribe = subscribeAdminAuth((user) => {
-      setAdminUser(user);
-      setIsAdminAuthenticated(Boolean(user));
-      setAuthReady(true);
-    });
-
-    return () => unsubscribe();
-  }, []);
+  // Local session auth (no Firebase Authentication required)
 
   // Apply CSS custom properties whenever theme config changes (live preview!)
   useEffect(() => {
@@ -322,6 +313,13 @@ export function SiteConfigProvider({ children }) {
 
       if (isFirebaseConfigured) {
         try {
+          if (next.admin?.passphrase) {
+            try {
+              localStorage.setItem(PASSPHRASE_KEY, next.admin.passphrase);
+            } catch {
+              // ignore
+            }
+          }
           const updatedAt = await saveRemoteConfig(next);
           persistLocalCache(next);
           setSavedConfig(next);
@@ -336,7 +334,10 @@ export function SiteConfigProvider({ children }) {
           console.error('Gagal menyimpan ke Firestore:', error);
           setCloudStatus('error');
           if (error?.code === 'permission-denied') {
-            showToast('Sesi login admin berakhir atau ditolak Firestore Rules. Silakan login ulang.', 'error');
+            showToast(
+              'Firestore menolak simpan (permission-denied). Periksa Firestore Rules untuk /portfolio/main.',
+              'error'
+            );
           } else if (error?.code === 'payload-too-large' || error?.code === 'resource-exhausted') {
             showToast(error.message || 'Ukuran gambar/data melebihi batas 1 MB Firestore.', 'error');
           } else {
@@ -419,20 +420,8 @@ export function SiteConfigProvider({ children }) {
   }, []);
 
   const authenticateAdmin = useCallback(
-    async (emailOrPassword, maybePassword) => {
-      // Support both (email, password) and legacy (password) signatures
-      const email = maybePassword !== undefined ? emailOrPassword : ADMIN_EMAIL;
-      const password = maybePassword !== undefined ? maybePassword : emailOrPassword;
-
-      if (isFirebaseConfigured) {
-        const result = await loginAdminWithFirebase(email, password);
-        if (result.ok) {
-          setIsAdminAuthenticated(true);
-        }
-        return result;
-      }
-
-      const expected = config.admin?.passphrase || DEFAULT_SITE_CONFIG.admin.passphrase;
+    async (password) => {
+      const expected = readStoredPassphrase() || config.admin?.passphrase || DEFAULT_SITE_CONFIG.admin.passphrase;
       if (password === expected) {
         setIsAdminAuthenticated(true);
         try {
@@ -442,22 +431,17 @@ export function SiteConfigProvider({ children }) {
         }
         return { ok: true, error: '' };
       }
-      return { ok: false, error: 'Kata sandi lokal salah.' };
+      return { ok: false, error: 'Kata sandi admin salah. Silakan coba lagi.' };
     },
     [config.admin?.passphrase]
   );
 
-  const logoutAdmin = useCallback(async () => {
-    if (isFirebaseConfigured) {
-      await logoutAdminFromFirebase();
-    } else {
-      try {
-        sessionStorage.removeItem('umar_admin_auth');
-      } catch {
-        // ignore
-      }
+  const logoutAdmin = useCallback(() => {
+    try {
+      sessionStorage.removeItem('umar_admin_auth');
+    } catch {
+      // ignore
     }
-    setAdminUser(null);
     setIsAdminAuthenticated(false);
   }, []);
 
@@ -480,7 +464,6 @@ export function SiteConfigProvider({ children }) {
     closeAdmin,
     authReady,
     adminUser,
-    adminEmail: ADMIN_EMAIL,
     isAdminAuthenticated,
     authenticateAdmin,
     logoutAdmin,

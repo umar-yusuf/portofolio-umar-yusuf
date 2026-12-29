@@ -5,37 +5,29 @@ import {
   CloudOff,
   Eye,
   EyeOff,
-  Loader2,
+  Info,
   Lock,
-  Mail,
   ShieldCheck,
 } from 'lucide-react';
 import { useSiteConfig } from '../../context/SiteConfigContext';
 
 export default function AdminLogin() {
-  const { config, adminEmail, isFirebaseEnabled, authenticateAdmin, closeAdmin } =
-    useSiteConfig();
-  const [email, setEmail] = useState(adminEmail || '');
-  const [password, setPassword] = useState('');
+  const { config, isFirebaseEnabled, authenticateAdmin, closeAdmin } = useSiteConfig();
+  const [passphrase, setPassphrase] = useState('');
   const [showPass, setShowPass] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!password) {
-      setError('Masukkan password admin.');
+    if (!passphrase) {
+      setError('Masukkan kata sandi admin.');
       return;
     }
-    setSubmitting(true);
-    setError('');
-    try {
-      const result = await authenticateAdmin(email, password);
-      if (!result?.ok) {
-        setError(result?.error || 'Login gagal. Periksa email dan password Anda.');
-      }
-    } finally {
-      setSubmitting(false);
+    const result = await authenticateAdmin(passphrase);
+    if (!result?.ok) {
+      setError(result?.error || 'Kata sandi salah. Silakan coba lagi.');
+    } else {
+      setError('');
     }
   };
 
@@ -66,7 +58,7 @@ export default function AdminLogin() {
               {isFirebaseEnabled ? (
                 <>
                   <Cloud className="h-3.5 w-3.5" />
-                  Firebase Online
+                  Sync Firestore
                 </>
               ) : (
                 <>
@@ -78,62 +70,30 @@ export default function AdminLogin() {
           </div>
 
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Panel Admin Portofolio
+            Panel Admin Pribadi
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            {isFirebaseEnabled ? (
-              <>
-                Masuk dengan akun Firebase Admin untuk mengedit{' '}
-                <strong className="font-semibold text-slate-900 dark:text-white">
-                  {config.profile.shortName}
-                </strong>{' '}
-                secara online & sinkron ke semua perangkat.
-              </>
-            ) : (
-              <>
-                Mode offline lokal (variabel <code className="font-mono text-xs">VITE_FIREBASE_*</code>{' '}
-                belum ditemukan di environment ini).
-              </>
-            )}
+            Masukkan kata sandi admin untuk mengelola tampilan & isi portofolio{' '}
+            <strong className="font-semibold text-slate-900 dark:text-white">
+              {config.profile.shortName}
+            </strong>
+            .
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            {isFirebaseEnabled && (
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Email Admin
-                </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (error) setError('');
-                    }}
-                    placeholder="umaryusufra@gmail.com"
-                    autoComplete="username"
-                    required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                  />
-                </div>
-              </div>
-            )}
-
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {isFirebaseEnabled ? 'Password Akun Firebase' : 'Kata Sandi Lokal'}
+                Kata Sandi Admin
               </label>
               <div className="relative">
                 <input
                   type={showPass ? 'text' : 'password'}
-                  value={password}
+                  value={passphrase}
                   onChange={(e) => {
-                    setPassword(e.target.value);
+                    setPassphrase(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder={isFirebaseEnabled ? 'Masukkan password Firebase...' : 'Masukkan kata sandi...'}
+                  placeholder="Masukkan kata sandi..."
                   autoComplete="current-password"
                   autoFocus
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-900 outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -141,7 +101,7 @@ export default function AdminLogin() {
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
-                  aria-label={showPass ? 'Sembunyikan password' : 'Lihat password'}
+                  aria-label={showPass ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                 >
                   {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -156,22 +116,23 @@ export default function AdminLogin() {
 
             <button
               type="submit"
-              disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60 dark:bg-brand-500 dark:text-slate-950 dark:hover:bg-brand-400"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 dark:bg-brand-500 dark:text-slate-950 dark:hover:bg-brand-400"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Memverifikasi...
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="h-4 w-4" />
-                  Masuk ke Panel Admin
-                </>
-              )}
+              <ShieldCheck className="h-4 w-4" />
+              Buka Panel Admin
             </button>
           </form>
+
+          <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+            <div>
+              Kata sandi bawaan:{' '}
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono font-semibold text-slate-900 dark:bg-slate-900 dark:text-brand-300">
+                umar2026
+              </code>{' '}
+              (bisa diganti di tab <strong>Kontak &amp; Publish</strong>).
+            </div>
+          </div>
         </div>
       </div>
     </div>

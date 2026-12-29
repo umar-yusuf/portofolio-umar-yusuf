@@ -212,45 +212,27 @@ export default function ContactAndDataTab({ config, setConfig }) {
       </SectionCard>
 
       <SectionCard
-        title={isFirebaseEnabled ? 'Akun Admin Firebase' : 'Keamanan Lokal Panel Admin'}
-        description={
-          isFirebaseEnabled
-            ? 'Login panel admin diamankan oleh Firebase Authentication. Password dikelola langsung di Firebase Console → Authentication → Users.'
-            : 'Kata sandi dipakai saat membuka halaman #admin di browser ini.'
-        }
+        title="Kata Sandi Panel Admin"
+        description="Dipakai untuk membuka halaman #admin di browser ini (disimpan lokal, tidak ikut dipublikasikan ke Firestore)."
       >
-        {isFirebaseEnabled ? (
-          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-800/50">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <Shield className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Login sebagai</p>
-              <p className="truncate font-mono text-sm font-semibold text-slate-900 dark:text-white">
-                {adminUser?.email || 'Firebase Admin'}
-              </p>
-            </div>
+        <div className="flex items-end gap-3">
+          <div className="max-w-xs flex-1">
+            <TextField
+              label="Kata Sandi Admin"
+              value={admin?.passphrase || ''}
+              onChange={(val) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  admin: { ...prev.admin, passphrase: val },
+                }))
+              }
+              hint="Jangan lupa klik Simpan Perubahan di atas."
+            />
           </div>
-        ) : (
-          <div className="flex items-end gap-3">
-            <div className="max-w-xs flex-1">
-              <TextField
-                label="Kata Sandi Admin"
-                value={admin?.passphrase || ''}
-                onChange={(val) =>
-                  setConfig((prev) => ({
-                    ...prev,
-                    admin: { ...prev.admin, passphrase: val },
-                  }))
-                }
-                hint="Jangan lupa klik Simpan Perubahan di atas."
-              />
-            </div>
-            <span className="mb-6 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-              <Shield className="h-4 w-4" />
-            </span>
-          </div>
-        )}
+          <span className="mb-6 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <Shield className="h-4 w-4" />
+          </span>
+        </div>
       </SectionCard>
 
       <SectionCard
