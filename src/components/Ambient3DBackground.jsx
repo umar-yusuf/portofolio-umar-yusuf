@@ -406,3 +406,21 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
     </div>
   );
 }
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Glow lembut: sangat tipis di light mode, lebih hidup di dark mode */}
+      <div className="animate-float-slow absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-brand-400/10 blur-[110px] dark:bg-brand-500/20" />
+      <div className="animate-float-slower absolute -left-24 bottom-0 h-[22rem] w-[22rem] rounded-full bg-slate-200/50 blur-[100px] dark:bg-sky-500/12" />
+
+      {/* Frame geometris: disembunyikan di light mode agar editorial tetap bersih */}
+      <div className="animate-orbit-slow absolute right-[6%] top-[12%] hidden h-56 w-56 rounded-[2rem] border border-brand-400/15 bg-brand-400/10 backdrop-blur-[1px] dark:lg:block" />
+
+      {/* Mask lebih kuat di kiri agar teks hero tidak tertabrak node/label 3D */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 h-full w-full opacity-55 dark:opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.06)_0%,rgba(0,0,0,0.35)_45%,rgba(0,0,0,0.9)_100%)]"
+      />
+    </div>
+  );
+
