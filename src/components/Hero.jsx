@@ -94,7 +94,7 @@ export default function Hero() {
     >
       {/* Mesh wash lembut (light & dark terpisah agar transisi bersih) */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(13,148,136,0.07),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(15,23,42,0.03),transparent_60%)] dark:hidden"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(13,148,136,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(15,23,42,0.03),transparent_60%)] dark:hidden"
         aria-hidden="true"
       />
       <div
@@ -110,7 +110,7 @@ export default function Hero() {
             className="h-full w-full object-cover"
             style={{ opacity: heroBgOpacity }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/88 to-white/65 dark:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/82 to-white/55 dark:hidden" />
           <div className="absolute inset-0 hidden bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/90 dark:block" />
         </div>
       )}
@@ -123,7 +123,7 @@ export default function Hero() {
       )}
 
       {enable3D && (
-        <div className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-75">
+        <div className="pointer-events-none absolute inset-0 opacity-85 dark:opacity-100">
           <Ambient3DBackground mode="hero" />
         </div>
       )}
@@ -172,7 +172,7 @@ export default function Hero() {
             )}
           </div>
 
-          <p className="mt-6 max-w-[54ch] text-base leading-[1.75] text-slate-700 dark:text-slate-300">
+          <p className="mt-6 max-w-[56ch] rounded-2xl bg-white/78 px-4 py-3 text-base leading-[1.72] text-slate-800 backdrop-blur-[2px] dark:bg-transparent dark:px-0 dark:py-0 dark:text-slate-300">
             {profile.heroDescription}
           </p>
 
@@ -241,12 +241,12 @@ export default function Hero() {
               {profile.heroHighlights.map((item, idx) => (
                 <div
                   key={`${item.label}-${idx}`}
-                  className="min-w-0 rounded-2xl border border-slate-200/90 bg-slate-50/90 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/65"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/88 px-3.5 py-3 shadow-2xs backdrop-blur-[2px] dark:border-slate-800 dark:bg-slate-900/65"
                 >
-                  <p className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                  <p className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 dark:text-white">
                     {item.value}
                   </p>
-                  <p className="mt-0.5 truncate text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <p className="mt-1 truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
                     {item.label}
                   </p>
                 </div>
@@ -274,4 +274,82 @@ export default function Hero() {
                     <img
                       key={profile.profileImage}
                       src={profile.profileImage}
-                      
+                      alt={`Foto profil ${profile.name}`}
+                      className="hero-portrait-img h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                      onError={() => setImgError(true)}
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+                      aria-hidden="true"
+                    />
+                  </>
+                ) : (
+                  <div className="relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 p-6 text-center text-white">
+                    <div
+                      className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-45"
+                      aria-hidden="true"
+                    />
+                    <div className="relative flex w-full items-center justify-between font-mono text-[11px] text-slate-300/80">
+                      <span>PROFIL</span>
+                      <span>4:5</span>
+                    </div>
+
+                    <div className="relative flex flex-col items-center pb-10">
+                      <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-brand-400/40 bg-brand-500/15 font-mono text-3xl font-bold tracking-tight text-brand-300 shadow-inner">
+                        {profile.monogram}
+                      </div>
+                      <p className="mt-5 text-lg font-bold tracking-tight text-white">
+                        {profile.shortName}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-300">
+                        {profile.headline}
+                      </p>
+                    </div>
+
+                    <div className="relative mb-14 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[10px] text-slate-200 backdrop-blur-sm">
+                      <Camera className="h-3 w-3 text-brand-300" />
+                      <span>{profile.profileImage || 'Upload foto di Admin'}</span>
+                    </div>
+                  </div>
+                )}
+
+                {featuredCert && (
+                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2.5 rounded-2xl border border-white/20 bg-slate-950/80 px-3 py-2.5 text-white shadow-lg backdrop-blur-md">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-500/20 text-brand-300 ring-1 ring-brand-400/30">
+                        <Award className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-white">
+                          {featuredCert.badge}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-300">
+                          {featuredCert.title}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCertModalOpen(true)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/20 bg-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:border-brand-400 hover:bg-brand-500 hover:text-slate-950"
+                    >
+                      <Eye className="h-3 w-3" />
+                      Lihat
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <CertificationModal
+        isOpen={certModalOpen}
+        onClose={() => setCertModalOpen(false)}
+        certification={featuredCert}
+        imageUrl={featuredCertImage}
+      />
+    </section>
+  );
+}

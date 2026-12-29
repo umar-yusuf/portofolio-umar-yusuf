@@ -203,8 +203,7 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
       const cy = mode === 'hero' ? height * 0.46 : height * 0.5;
       const fov = 720;
 
-      // Grid sedikit dinaikkan di light mode agar tetap berasa
-      const gridAlpha = dark ? 0.18 : 0.19;
+      const gridAlpha = dark ? 0.18 : 0.25;
       const gridY = 230;
       const gridTilt = 0.42 + pointer.y * 0.03;
       const gridSpin = elapsed * 0.016 + pointer.x * 0.04;
@@ -270,7 +269,7 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
         };
       });
 
-      const edgeBase = dark ? 0.3 : 0.29;
+      const edgeBase = dark ? 0.3 : 0.35;
       ctx.lineWidth = 1;
       for (let i = 0; i < scene.edges.length; i += 1) {
         const [a, bIdx, strength] = scene.edges[i];
@@ -382,7 +381,7 @@ export default function Ambient3DBackground({ mode = 'hero' }) {
       <div className="animate-float-slower absolute left-[4%] top-[18%] hidden h-28 w-28 rotate-12 rounded-2xl border border-brand-500/15 bg-gradient-to-br from-brand-500/5 to-transparent dark:border-brand-400/10 xl:block" />
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 h-full w-full opacity-90 dark:opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.72)_45%,rgba(0,0,0,1)_100%)]"
+        className="absolute inset-0 h-full w-full opacity-95 dark:opacity-100 [mask-image:linear-gradient(to_right,rgba(0,0,0,0.32)_0%,rgba(0,0,0,0.75)_45%,rgba(0,0,0,1)_100%)]"
       />
     </div>
   );
