@@ -69,39 +69,41 @@ export default function Portfolio() {
             )}
           </div>
 
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="tablist"
-            aria-label="Filter kategori portofolio"
-          >
-            {categories.map((category) => {
-              const isActive = effectiveCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                    isActive
-                      ? 'bg-slate-900 text-white shadow-sm dark:bg-brand-500 dark:text-slate-950'
-                      : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-500/40 dark:hover:text-white'
-                  }`}
-                >
-                  <span>{category}</span>
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
+          <div className="overflow-x-auto pb-1">
+            <div
+              className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1 shadow-subtle backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85"
+              role="tablist"
+              aria-label="Filter kategori portofolio"
+            >
+              {categories.map((category) => {
+                const isActive = effectiveCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(category)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
                       isActive
-                        ? 'bg-white/15 text-brand-300 dark:bg-slate-950/20 dark:text-slate-950'
-                        : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                        ? 'bg-brand-600 text-white shadow-sm dark:bg-brand-500 dark:text-slate-950'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
                     }`}
                   >
-                    {categoryCounts[category] || 0}
-                  </span>
-                </button>
-              );
-            })}
+                    <span className="whitespace-nowrap">{category}</span>
+                    <span
+                      className={`font-mono text-[11px] ${
+                        isActive
+                          ? 'text-white/85 dark:text-slate-950/75'
+                          : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      {categoryCounts[category] || 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
