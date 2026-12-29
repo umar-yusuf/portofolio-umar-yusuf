@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowDownRight,
-  Award,
   Building2,
   Camera,
-  Eye,
+  EyeOff,
   Instagram,
   Linkedin,
   Mail,
   MapPin,
   MessageCircle,
+  UserCheck,
 } from 'lucide-react';
 import { buildMailtoUrl, buildWhatsappUrl } from '../data/portfolioData';
 import { getContainerClass } from '../data/themePresets';
 import { useSiteConfig } from '../context/SiteConfigContext';
-import CertificationModal from './CertificationModal';
 import Ambient3DBackground from './Ambient3DBackground';
 
 function normalizeUrl(url) {
@@ -30,8 +29,6 @@ export default function Hero() {
     profile,
     media,
     experiences = [],
-    certifications = [],
-    certification: legacyCert,
     theme: siteTheme,
   } = config;
 
@@ -40,16 +37,9 @@ export default function Hero() {
     profile.currentLocation || currentExp?.location || profile.location;
   const displayCompany = profile.currentCompany || currentExp?.company || '';
 
-  const featuredCert =
-    certifications.find((c) => c.featured) ||
-    certifications[0] ||
-    legacyCert ||
-    null;
-  const featuredCertImage =
-    featuredCert?.image || media?.certificationImage || '';
-
+  // Default false: tampilkan ikon/monogram dulu, foto baru muncul jika diklik
+  const [showPhoto, setShowPhoto] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const [certModalOpen, setCertModalOpen] = useState(false);
 
   useEffect(() => {
     setImgError(false);
@@ -72,6 +62,8 @@ export default function Hero() {
   const heroBgOpacity =
     Math.min(100, Math.max(0, Number(media?.heroBgOpacity ?? 18))) / 100;
   const enable3D = siteTheme?.enable3DBackground !== false;
+
+  const canShowUploadedPhoto = Boolean(showPhoto && profile.profileImage && !imgError);
 
   const handleCardMove = (event) => {
     const el = event.currentTarget;
@@ -110,7 +102,6 @@ export default function Hero() {
             className="h-full w-full object-cover"
             style={{ opacity: heroBgOpacity }}
           />
-          {/* Light mode: scrim putih lebih tegas agar gambar bintang tidak mengaburkan teks */}
           <div className="absolute inset-0 bg-gradient-to-b from-white/92 via-white/86 to-white/96 dark:hidden" />
           <div className="absolute inset-0 hidden bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/90 dark:block" />
         </div>
@@ -256,7 +247,7 @@ export default function Hero() {
           )}
         </div>
 
-        {/* Editorial Inset Portrait Card */}
+        {/* Editorial Icon-First Portrait Card (tanpa sertifikat & foto tidak langsung muncul) */}
         <div className="mx-auto w-full max-w-[345px] sm:max-w-[370px] lg:col-span-5 lg:ml-auto lg:mr-0">
           <div
             className="card-3d-tilt relative"
@@ -269,8 +260,8 @@ export default function Hero() {
             />
 
             <div className="relative rounded-[1.85rem] border border-slate-200 bg-white p-2.5 shadow-xl shadow-slate-900/[0.06] ring-1 ring-slate-900/5 dark:border-white/15 dark:bg-slate-900/85 dark:ring-white/10">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.35rem] bg-slate-100 dark:bg-slate-900">
-                {profile.profileImage && !imgError ? (
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.35rem] bg-slate-900">
+                {canShowUploadedPhoto ? (
                   <>
                     <img
                       key={profile.profileImage}
@@ -280,7 +271,7 @@ export default function Hero() {
                       onError={() => setImgError(true)}
                     />
                     <div
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent"
                       aria-hidden="true"
                     />
                   </>
@@ -295,47 +286,55 @@ export default function Hero() {
                       <span>4:5</span>
                     </div>
 
-                    <div className="relative flex flex-col items-center pb-10">
-                      <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-brand-400/40 bg-brand-500/15 font-mono text-3xl font-bold tracking-tight text-brand-300 shadow-inner">
-                        {profile.monogram}
+                    <div className="relative flex flex-col items-center pb-8">
+                      <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl border border-brand-400/40 bg-brand-500/15 font-mono text-3xl font-bold tracking-tight text-brand-300 shadow-inner">
+                        {profile.monogram || <UserCheck className="h-10 w-10" />}
+                        <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-slate-900 text-brand-300 shadow-md">
+                          <UserCheck className="h-4 w-4" />
+                        </span>
                       </div>
                       <p className="mt-5 text-lg font-bold tracking-tight text-white">
-                        {profile.shortName}
+                        {profile.shortName || profile.name}
                       </p>
                       <p className="mt-1 line-clamp-2 text-xs text-slate-300">
                         {profile.headline}
                       </p>
                     </div>
 
-                    <div className="relative mb-14 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[10px] text-slate-200 backdrop-blur-sm">
+                    <div className="relative mb-12 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[10px] text-slate-200 backdrop-blur-sm">
                       <Camera className="h-3 w-3 text-brand-300" />
-                      <span>{profile.profileImage || 'Upload foto di Admin'}</span>
+                      <span>
+                        {imgError
+                          ? 'Foto gagal dimuat · Cek Admin'
+                          : profile.profileImage
+                          ? 'Mode ikon aktif'
+                          : 'Upload foto di Admin'}
+                      </span>
                     </div>
                   </div>
                 )}
 
-                {featuredCert && (
-                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2.5 rounded-2xl border border-white/20 bg-slate-950/80 px-3 py-2.5 text-white shadow-lg backdrop-blur-md">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-500/20 text-brand-300 ring-1 ring-brand-400/30">
-                        <Award className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-white">
-                          {featuredCert.badge}
-                        </p>
-                        <p className="truncate text-[11px] text-slate-300">
-                          {featuredCert.title}
-                        </p>
-                      </div>
-                    </div>
+                {profile.profileImage && !imgError && (
+                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-2xl border border-white/20 bg-slate-950/80 px-3 py-2 text-white shadow-lg backdrop-blur-md">
+                    <span className="truncate font-mono text-[11px] text-slate-300">
+                      {showPhoto ? 'Foto profil tampil' : 'Foto disembunyikan'}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => setCertModalOpen(true)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/20 bg-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:border-brand-400 hover:bg-brand-500 hover:text-slate-950"
+                      onClick={() => setShowPhoto((prev) => !prev)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/20 bg-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:border-brand-400 hover:bg-brand-500 hover:text-slate-950"
                     >
-                      <Eye className="h-3 w-3" />
-                      Lihat
+                      {showPhoto ? (
+                        <>
+                          <EyeOff className="h-3 w-3" />
+                          Sembunyikan
+                        </>
+                      ) : (
+                        <>
+                          <Camera className="h-3 w-3" />
+                          Tampilkan Foto
+                        </>
+                      )}
                     </button>
                   </div>
                 )}
@@ -344,13 +343,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      <CertificationModal
-        isOpen={certModalOpen}
-        onClose={() => setCertModalOpen(false)}
-        certification={featuredCert}
-        imageUrl={featuredCertImage}
-      />
     </section>
   );
 }
